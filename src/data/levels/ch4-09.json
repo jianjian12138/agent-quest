@@ -1,0 +1,69 @@
+{
+  "id": "ch4-09",
+  "chapterId": "continent-4",
+  "order": 50,
+  "track": "main",
+  "title": "【数据03】多条件组合筛选高价值订单",
+  "subtitle": "组合多个布尔条件（and / or）精准筛出目标业务记录",
+  "knowledgeTags": [
+    "布尔组合筛选条件",
+    "in 集合白名单过滤",
+    "列表推导式抽取子表"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "运营想筛出“状态为 paid 且金额 >= 100 且品类在 AI 或 Python”的订单发 VIP 券！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "这就是多条件组合筛选！把白名单放进集合 `{\"AI\", \"Python\"}`，一条推导式干净利落！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "多条件筛选在 Pandas 里用 `(cond1) & (cond2)`，在纯 Python 里直接用清晰的 `and` / `in` 组合，配合列表推导式一次筛出子集。",
+    "analogy": "就像三道过滤筛子：第一道留“已付款”，第二道留“满 100 元”，第三道留“指定品类”，漏下来的全是 VIP 客户！",
+    "exampleCode": "allowed = {\"AI\", \"Python\"}\nvips = [r for r in rows if r[\"status\"] == \"paid\" and r[\"amount\"] >= 100 and r[\"cat\"] in allowed]",
+    "exampleExplanation": "用集合 `allowed` 做 `in` 判断，既可读又高效。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 9 关（主线）：多条件组合筛选高价值订单\norders = [\n    {\"id\": \"O1\", \"status\": \"paid\", \"amount\": 120, \"cat\": \"AI\"},\n    {\"id\": \"O2\", \"status\": \"unpaid\", \"amount\": 200, \"cat\": \"AI\"},\n    {\"id\": \"O3\", \"status\": \"paid\", \"amount\": 80, \"cat\": \"Python\"},\n    {\"id\": \"O4\", \"status\": \"paid\", \"amount\": 150, \"cat\": \"Python\"},\n    {\"id\": \"O5\", \"status\": \"paid\", \"amount\": 300, \"cat\": \"Design\"},\n]\n\n# TODO：筛选 status==\"paid\" 且 amount>=100 且 cat 在 {\"AI\", \"Python\"} 的订单 id 列表\nvip_order_ids = []\n\nprint(\"VIP 订单编号：\", vip_order_ids)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "用 `[o[\"id\"] for o in orders if o[\"status\"] == \"paid\" and o[\"amount\"] >= 100 and o[\"cat\"] in {\"AI\", \"Python\"}]`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "allowed = {\"AI\", \"Python\"}\nvip_order_ids = [\n    o[\"id\"] for o in orders\n    if o[\"status\"] == \"paid\" and o[\"amount\"] >= 100 and o[\"cat\"] in allowed\n]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "orders = [\n    {\"id\": \"O1\", \"status\": \"paid\", \"amount\": 120, \"cat\": \"AI\"},\n    {\"id\": \"O2\", \"status\": \"unpaid\", \"amount\": 200, \"cat\": \"AI\"},\n    {\"id\": \"O3\", \"status\": \"paid\", \"amount\": 80, \"cat\": \"Python\"},\n    {\"id\": \"O4\", \"status\": \"paid\", \"amount\": 150, \"cat\": \"Python\"},\n    {\"id\": \"O5\", \"status\": \"paid\", \"amount\": 300, \"cat\": \"Design\"},\n]\n\nallowed = {\"AI\", \"Python\"}\nvip_order_ids = [\n    o[\"id\"] for o in orders\n    if o[\"status\"] == \"paid\" and o[\"amount\"] >= 100 and o[\"cat\"] in allowed\n]\n\nprint(\"VIP 订单编号：\", vip_order_ids)"
+    }
+  ],
+  "solutionCode": "orders = [\n    {\"id\": \"O1\", \"status\": \"paid\", \"amount\": 120, \"cat\": \"AI\"},\n    {\"id\": \"O2\", \"status\": \"unpaid\", \"amount\": 200, \"cat\": \"AI\"},\n    {\"id\": \"O3\", \"status\": \"paid\", \"amount\": 80, \"cat\": \"Python\"},\n    {\"id\": \"O4\", \"status\": \"paid\", \"amount\": 150, \"cat\": \"Python\"},\n    {\"id\": \"O5\", \"status\": \"paid\", \"amount\": 300, \"cat\": \"Design\"},\n]\n\nallowed = {\"AI\", \"Python\"}\nvip_order_ids = [\n    o[\"id\"] for o in orders\n    if o[\"status\"] == \"paid\" and o[\"amount\"] >= 100 and o[\"cat\"] in allowed\n]\n\nprint(\"VIP 订单编号：\", vip_order_ids)",
+  "testCases": [
+    {
+      "id": "tc-vip-ids",
+      "title": "精准筛出 O1 与 O4 两笔 VIP 订单",
+      "assertCode": "assert _user_ns['vip_order_ids'] == ['O1', 'O4']",
+      "failHint": "检查三个条件是否同时满足且用 and 连接。"
+    },
+    {
+      "id": "tc-vip-count",
+      "title": "未付款 O2、低价 O3、非目标品类 O5 均被过滤",
+      "assertCode": "ids = _user_ns['vip_order_ids']\nassert all(x not in ids for x in ['O2', 'O3', 'O5'])",
+      "failHint": "确认使用了 >= 100 以及集合白名单 {'AI', 'Python'}。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "三重筛选漏斗",
+    "equipmentDesc": "从海量明细里一秒捞出高价值目标用户！"
+  }
+}

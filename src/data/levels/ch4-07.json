@@ -1,0 +1,69 @@
+{
+  "id": "ch4-07",
+  "chapterId": "continent-4",
+  "order": 48,
+  "track": "treasure",
+  "title": "【数据01】数据分析六步法：三行算出核心指标",
+  "subtitle": "用纯 Python 列表字典复刻 Pandas 入门三板斧：总计、均值与占比",
+  "knowledgeTags": [
+    "数据分析六步流程",
+    "sum / len 算总额与均值",
+    "关键指标字典输出"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "数据终于全抓回来了！现在老板让我 5 分钟内报出“总销售额、客单价、高价值订单数”！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "记住：提问题 → 读数据 → 清洗 → 汇总 → 可视化 → 写结论！就算不装 Pandas，三行纯 Python 也能瞬间交差！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "数据分析六步法的核心是把原始明细浓缩成 2~3 个能指导决策的关键指标（总计 `sum`、均值 `sum/len`、达标数量）。",
+    "analogy": "原始数据像一筐散落的发票，老板不想看 100 张发票，只想知道“一共卖了多少、平均每单多少、大单有几笔”！",
+    "exampleCode": "amounts = [o[\"amount\"] for o in orders]\ntotal = sum(amounts)\navg = round(total / len(amounts), 2)",
+    "exampleExplanation": "用 `round(val, 2)` 保留两位小数，报表更专业。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 7 关（藏宝）：三行算出核心经营指标\norders = [\n    {\"id\": \"O1\", \"amount\": 120},\n    {\"id\": \"O2\", \"amount\": 80},\n    {\"id\": \"O3\", \"amount\": 250},\n    {\"id\": \"O4\", \"amount\": 150},\n]\n\n# TODO：计算总销售额 total_amount、平均客单价 avg_amount、大单数（amount >= 150）big_orders\ntotal_amount = 0\navg_amount = 0.0\nbig_orders = 0\n\nprint(f\"总计：{total_amount} | 均值：{avg_amount} | 大单数：{big_orders}\")\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先提取 `amounts = [o[\"amount\"] for o in orders]`，再用 `sum`、`len` 和条件计数 `sum(1 for a in amounts if a >= 150)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "amounts = [o[\"amount\"] for o in orders]\ntotal_amount = sum(amounts)\navg_amount = round(total_amount / len(amounts), 2)\nbig_orders = sum(1 for a in amounts if a >= 150)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "orders = [\n    {\"id\": \"O1\", \"amount\": 120},\n    {\"id\": \"O2\", \"amount\": 80},\n    {\"id\": \"O3\", \"amount\": 250},\n    {\"id\": \"O4\", \"amount\": 150},\n]\n\namounts = [o[\"amount\"] for o in orders]\ntotal_amount = sum(amounts)\navg_amount = round(total_amount / len(amounts), 2)\nbig_orders = sum(1 for a in amounts if a >= 150)\n\nprint(f\"总计：{total_amount} | 均值：{avg_amount} | 大单数：{big_orders}\")"
+    }
+  ],
+  "solutionCode": "orders = [\n    {\"id\": \"O1\", \"amount\": 120},\n    {\"id\": \"O2\", \"amount\": 80},\n    {\"id\": \"O3\", \"amount\": 250},\n    {\"id\": \"O4\", \"amount\": 150},\n]\n\namounts = [o[\"amount\"] for o in orders]\ntotal_amount = sum(amounts)\navg_amount = round(total_amount / len(amounts), 2)\nbig_orders = sum(1 for a in amounts if a >= 150)\n\nprint(f\"总计：{total_amount} | 均值：{avg_amount} | 大单数：{big_orders}\")",
+  "testCases": [
+    {
+      "id": "tc-metrics",
+      "title": "总计 600、均值 150.0、大单数 2 全部正确",
+      "assertCode": "assert _user_ns['total_amount'] == 600\nassert _user_ns['avg_amount'] == 150.0\nassert _user_ns['big_orders'] == 2",
+      "failHint": "检查 sum、除法均值与 >= 150 条件计数。"
+    },
+    {
+      "id": "tc-metrics-print",
+      "title": "终端输出包含核心指标数字 600",
+      "assertCode": "assert '600' in _captured_stdout",
+      "failHint": "保留底部 print 输出。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "指标速算算盘",
+    "equipmentDesc": "老板临时问数据？三行代码秒出汇总答案！"
+  }
+}

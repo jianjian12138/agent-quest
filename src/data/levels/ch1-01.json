@@ -1,0 +1,116 @@
+{
+  "id": "ch1-01",
+  "chapterId": "chapter-01",
+  "order": 1,
+  "track": "main",
+  "title": "【00】为什么学 Python",
+  "subtitle": "用 3 行像英文句子一样的代码，唤醒阿智的第一个任务清单",
+  "knowledgeTags": [
+    "解释型语言特征",
+    "极简自然语言语法",
+    "AI 与数据生态霸主"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "大锤，研发总监刚下了死命令，两周内必须做出 AI 提效工具！可我一看到 Java 那堆大括号和 main 函数外壳就头晕……"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "我也怕！平时用 Postman 调接口还行，真让我自己写工程，环境配置能折腾半天。"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "别慌！不用装环境，直接在右边浏览器里写 3 行 Python。它读一行跑一行，长得就像大白话——先把今天的任务清单塞给阿智，让它开口喊一声“已就绪”！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "不用提前编译打包，写一行 Python 解释器直接读一行跑一行；没有繁琐的大括号 `{}` 和分号 `;`，读起来就像普通英文句子。",
+    "analogy": "如果传统 Java 像“先填三页审批表再进办公室干活”，那 Python 就是“掀开帘子直接喊一声：阿智，帮我查下清单里有没有线上故障！”大模型、数据分析 99% 的库都优先支持它。",
+    "exampleCode": "# 【知识点 1 & 2】：无需像 Java/C++ 那样写冗长的 main 函数外壳，一行直接运行\ntask_list = [\"审需求PRD\", \"写测试用例\", \"查线上故障\"]\n\n# 【知识点 3】：像读英文句子一样，用 in 关键字检查元素并打印结果\nif \"查线上故障\" in task_list:\n    print(\"Python 已就绪：3 行代码开启 AI Agent 自动化之旅！\")",
+    "exampleExplanation": "第 1 行直接造了一个装着 3 个任务的列表（即写即跑）；第 2 行直接用英文单词 `in` 问电脑“查线上故障在不在任务单里？”；第 3 行调用 `print()` 把结果打印出来。零基础第一天看也能猜出八九不离十。"
+  },
+  "starterCode": "# 🎯 第 1 关任务：唤醒阿智的第一个 Python 任务检查器\n# TODO 1：创建一个名为 task_list 的列表，里面至少包含 3 项工作：\n#         \"审需求PRD\"、\"写测试用例\"、\"查线上故障\"\ntask_list = []\n\n# TODO 2：用 if ... in ... 判断 \"查线上故障\" 是否在 task_list 中\n#         如果存在，就 print 打印出：\n#         \"Python 已就绪：3 行代码开启 AI Agent 自动化之旅！\"\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "只需要做两件事：① 把 3 个用英文双引号包起来的中文任务填进 `task_list = [...]` 方括号里，用英文逗号隔开；② 写一行 `if \"查线上故障\" in task_list:`，下一行缩进 4 个空格后用 `print(\"...\")` 输出指定句子。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "task_list = [\"任务1\", \"任务2\", \"查线上故障\"]\n\nif \"查线上故障\" in task_list:\n    print(\"这里填入通关要求的完整句子\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "task_list = [\"审需求PRD\", \"写测试用例\", \"查线上故障\"]\n\nif \"查线上故障\" in task_list:\n    print(\"Python 已就绪：3 行代码开启 AI Agent 自动化之旅！\")"
+    }
+  ],
+  "solutionCode": "task_list = [\"审需求PRD\", \"写测试用例\", \"查线上故障\"]\n\nif \"查线上故障\" in task_list:\n    print(\"Python 已就绪：3 行代码开启 AI Agent 自动化之旅！\")",
+  "testCases": [
+    {
+      "id": "tc-task-list",
+      "title": "任务清单 task_list 至少包含 3 项且含「查线上故障」",
+      "assertCode": "assert 'task_list' in _user_ns, '没有找到变量 task_list，请确认变量名拼写'\nassert isinstance(_user_ns['task_list'], list), 'task_list 需要是用方括号 [] 创建的列表'\nassert len(_user_ns['task_list']) >= 3, f'task_list 里至少放 3 个任务，当前只有 {len(_user_ns[\"task_list\"])} 个'\nassert '查线上故障' in _user_ns['task_list'], 'task_list 里缺少 \"查线上故障\"'",
+      "failHint": "检查 task_list 是否用方括号 [] 包裹、用英文逗号分隔，并且包含 \"查线上故障\"。"
+    },
+    {
+      "id": "tc-stdout-ready",
+      "title": "屏幕成功输出「Python 已就绪」关键词",
+      "assertCode": "assert 'Python 已就绪' in _captured_stdout, '输出中没有找到「Python 已就绪」'",
+      "failHint": "别忘了写 if \"查线上故障\" in task_list: 并在缩进 4 格后调用 print(...)。"
+    },
+    {
+      "id": "tc-stdout-exact",
+      "title": "完整输出「Python 已就绪：3 行代码开启 AI Agent 自动化之旅！」",
+      "assertCode": "_expected = 'Python 已就绪：3 行代码开启 AI Agent 自动化之旅！'\nassert _expected in _captured_stdout, f'期望输出包含：{_expected}，实际输出为：{_captured_stdout.strip() or \"（空）\"}'",
+      "failHint": "注意冒号和感叹号是中文标点，建议直接核对大白话范例里的句子一字不差复制。"
+    }
+  ],
+  "reward": {
+    "xp": 50,
+    "equipmentName": "解释器启动钥匙",
+    "equipmentDesc": "阿智已成功接通 Python 3 解释器，随时能听懂你的大白话指令！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "井号开头是注释，电脑会跳过，专门给我们留备注。"
+    },
+    {
+      "line": 2,
+      "plain": "不用写 main 函数外壳，一行直接造出装着 3 个任务的列表。"
+    },
+    {
+      "line": 4,
+      "plain": "提醒：下面要像读英文句子一样检查任务清单了。"
+    },
+    {
+      "line": 5,
+      "plain": "用英文单词 in 问电脑：“查线上故障”在不在 task_list 里？"
+    },
+    {
+      "line": 6,
+      "plain": "条件成立就缩进 4 格，让阿智在屏幕上喊出就绪宣言！"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "创建一个叫 task_list 的列表，把 3 项日常工作按顺序放进去。"
+    },
+    {
+      "line": 3,
+      "plain": "判断 “查线上故障” 是否在任务清单里，末尾别忘了英文冒号。"
+    },
+    {
+      "line": 4,
+      "plain": "缩进 4 个空格，调用 print() 完整打印通关要求的句子。"
+    }
+  ]
+}

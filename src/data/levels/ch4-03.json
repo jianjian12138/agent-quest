@@ -1,0 +1,69 @@
+{
+  "id": "ch4-03",
+  "chapterId": "continent-4",
+  "order": 44,
+  "track": "treasure",
+  "title": "【爬虫09】综合导出：生成干净的 CSV 表格",
+  "subtitle": "用 csv.DictWriter 与 io.StringIO 导出可直接用 Excel 打开的规范表格",
+  "knowledgeTags": [
+    "csv.DictWriter 写表头",
+    "io.StringIO 内存文件",
+    "结构化字段导出"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "运营同学只看 Excel，能不能把字典列表直接导成干净的 CSV 文本？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用 `csv.DictWriter`！配 `newline=\"\"` 和 `writeheader()`，哪怕书名里带着逗号也能自动加引号不串列！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`csv.DictWriter(buf, fieldnames=[...])` 会自动把字典列表按固定列顺序写入 CSV；先调 `writeheader()` 写表头，再调 `writerows(rows)` 批量写入。",
+    "analogy": "手工拼 `\",\" .join()` 遇到书名自带逗号直接炸表；`DictWriter` 会自动给带逗号的字段套上双引号护甲！",
+    "exampleCode": "import csv, io\nbuf = io.StringIO()\nw = csv.DictWriter(buf, fieldnames=[\"title\", \"price\"])\nw.writeheader()\nw.writerows([{\"title\": \"Python, AI\", \"price\": 59}])",
+    "exampleExplanation": "在真实本地文件场景中，`open(..., \"w\", newline=\"\", encoding=\"utf-8-sig\")` 可以防止 Excel 中文乱码。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 3 关（藏宝）：用 csv.DictWriter 导出规范 CSV\nimport csv\nimport io\n\nbooks = [\n    {\"title\": \"Python 入门\", \"price\": 49},\n    {\"title\": \"Prompt, RAG 与 Agent\", \"price\": 79},\n]\n\ndef to_csv_text(rows: list[dict]) -> str:\n    buf = io.StringIO()\n    # TODO：用 csv.DictWriter(buf, fieldnames=[\"title\", \"price\"], lineterminator=\"\\n\")\n    # 调用 writeheader() 与 writerows(rows)，返回 buf.getvalue()\n    return \"\"\n\ncsv_output = to_csv_text(books)\nprint(csv_output)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "创建 `writer = csv.DictWriter(buf, fieldnames=[\"title\", \"price\"], lineterminator=\"\\n\")`，依次调用 `writeheader()`、`writerows(rows)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "writer = csv.DictWriter(buf, fieldnames=[\"title\", \"price\"], lineterminator=\"\\n\")\nwriter.writeheader()\nwriter.writerows(rows)\nreturn buf.getvalue()"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import csv\nimport io\n\nbooks = [\n    {\"title\": \"Python 入门\", \"price\": 49},\n    {\"title\": \"Prompt, RAG 与 Agent\", \"price\": 79},\n]\n\ndef to_csv_text(rows: list[dict]) -> str:\n    buf = io.StringIO()\n    writer = csv.DictWriter(buf, fieldnames=[\"title\", \"price\"], lineterminator=\"\\n\")\n    writer.writeheader()\n    writer.writerows(rows)\n    return buf.getvalue()\n\ncsv_output = to_csv_text(books)\nprint(csv_output)"
+    }
+  ],
+  "solutionCode": "import csv\nimport io\n\nbooks = [\n    {\"title\": \"Python 入门\", \"price\": 49},\n    {\"title\": \"Prompt, RAG 与 Agent\", \"price\": 79},\n]\n\ndef to_csv_text(rows: list[dict]) -> str:\n    buf = io.StringIO()\n    writer = csv.DictWriter(buf, fieldnames=[\"title\", \"price\"], lineterminator=\"\\n\")\n    writer.writeheader()\n    writer.writerows(rows)\n    return buf.getvalue()\n\ncsv_output = to_csv_text(books)\nprint(csv_output)",
+  "testCases": [
+    {
+      "id": "tc-csv-header",
+      "title": "CSV 首行正确输出表头 title,price",
+      "assertCode": "lines = _user_ns['csv_output'].strip().splitlines()\nassert lines[0] == 'title,price', f'首行实际为 {lines[0]}'",
+      "failHint": "记得调用 writer.writeheader()。"
+    },
+    {
+      "id": "tc-csv-escape",
+      "title": "含逗号的书名被自动加上双引号不串列",
+      "assertCode": "assert '\"Prompt, RAG 与 Agent\",79' in _user_ns['csv_output']",
+      "failHint": "使用 csv.DictWriter 而非手工字符串拼接。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "防串列 CSV 模具",
+    "equipmentDesc": "导出的表格交给 Excel 运营同学零报错！"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "id": "ch1-07",
+  "chapterId": "chapter-07",
+  "order": 7,
+  "track": "main",
+  "title": "【05】条件与循环：if / for / while 与 match/case",
+  "subtitle": "用 continue 跳过脏数据，用 break 遇到 500 故障紧急拉闸",
+  "knowledgeTags": [
+    "if / elif / else 缩进规则",
+    "for 遍历 vs while 条件循环",
+    "break / continue 与 match/case"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "巡检脚本要挨个检查状态码 [200, -1, 404, 500, 200]，其中 -1 是无效脏数据要跳过，一旦撞见 500 必须立刻停机报警！"
+    },
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "意思是后面的那个 200 不能再继续跑了，不然会误报成“已恢复”？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "正是！记住口诀：`continue` 跳过本轮接着跑，`break` 直接拉闸掀桌子！顺便用上 Python 3.10+ 超清爽的 `match/case`。"
+    }
+  ],
+  "plainGuide": {
+    "summary": "冒号 `:` 与 4 空格缩进划定代码块归属；`for` 用来挨个遍历列表；`continue` 跳过当前脏数据进入下一轮，`break` 立即终止整个循环；`match/case` 适合多档位状态分发。",
+    "analogy": "把 `for` 循环想成流水线检票：碰到 `-1` 残次品喊 `continue`（扔一边，继续检下一个）；碰到 `500` 大事故喊 `break`（拉闸停线，后面的全不检了！）。",
+    "exampleCode": "status_list = [200, -1, 404, 500, 200]\nfor code in status_list:\n    if code < 0:\n        print(\"跳过无效状态码:\", code)\n        continue\n    match code:\n        case 200:\n            print(f\"✅ 状态码 {code}：接口正常\")\n        case 404:\n            print(f\"⚠️ 状态码 {code}：接口路径不存在\")\n        case 500:\n            print(f\"🚨 状态码 {code}：服务端崩溃！触发 break 紧急停止！\")\n            break",
+    "exampleExplanation": "因为遇到 `500` 时执行了 `break`，所以列表最后那个 `200` 永远不会被检查到。"
+  },
+  "starterCode": "# 🎯 第 7 关任务：编写接口状态码巡检器\nstatus_list = [200, -1, 404, 500, 200]\nchecked_codes = []  # 记录实际进入检查的有效状态码\n\nfor code in status_list:\n    # TODO 1：如果 code < 0，打印跳过提示并用 continue 跳过本轮\n    \n    # 记录已进入正式检查的状态码\n    checked_codes.append(code)\n    \n    # TODO 2：用 match/case（或 if/elif）判断 200、404、500\n    # 当 code == 500 时，打印崩溃告警并触发 break 停止后续巡检！\n    pass\n\nprint(\"实际检查的状态码列表：\", checked_codes)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `checked_codes.append(code)` 之前写 `if code < 0:` + `continue`；之后用 `match code:` 分别处理 `200`、`404`、`500`，并在 `case 500:` 里写上 `break`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "for code in status_list:\n    if code < 0:\n        continue\n    checked_codes.append(code)\n    match code:\n        case 200: print(...)\n        case 404: print(...)\n        case 500:\n            print(...)\n            break"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "status_list = [200, -1, 404, 500, 200]\nchecked_codes = []\n\nfor code in status_list:\n    if code < 0:\n        print(\"跳过无效状态码:\", code)\n        continue\n    checked_codes.append(code)\n    match code:\n        case 200:\n            print(f\"✅ 状态码 {code}：接口正常\")\n        case 404:\n            print(f\"⚠️ 状态码 {code}：接口路径不存在\")\n        case 500:\n            print(f\"🚨 状态码 {code}：服务端崩溃！触发 break 紧急停止！\")\n            break\n\nprint(\"实际检查的状态码列表：\", checked_codes)"
+    }
+  ],
+  "solutionCode": "status_list = [200, -1, 404, 500, 200]\nchecked_codes = []\n\nfor code in status_list:\n    if code < 0:\n        print(\"跳过无效状态码:\", code)\n        continue\n    checked_codes.append(code)\n    match code:\n        case 200:\n            print(f\"✅ 状态码 {code}：接口正常\")\n        case 404:\n            print(f\"⚠️ 状态码 {code}：接口路径不存在\")\n        case 500:\n            print(f\"🚨 状态码 {code}：服务端崩溃！触发 break 紧急停止！\")\n            break\n\nprint(\"实际检查的状态码列表：\", checked_codes)",
+  "testCases": [
+    {
+      "id": "tc-skip-and-break",
+      "title": "跳过 -1 且在 500 处停止（未检查最后的 200）",
+      "assertCode": "assert _user_ns.get('checked_codes') == [200, 404, 500], f'期望 checked_codes 为 [200, 404, 500]，实际为 {_user_ns.get(\"checked_codes\")}'",
+      "failHint": "检查 if code < 0 是否用了 continue，以及遇到 500 时是否执行了 break。"
+    },
+    {
+      "id": "tc-stdout-500",
+      "title": "屏幕输出了 500 告警信息",
+      "assertCode": "assert '500' in _captured_stdout and ('崩溃' in _captured_stdout or 'break' in _captured_stdout), '请在遇到 500 时打印崩溃告警信息'",
+      "failHint": "在 case 500: 下打印告警并用 break 退出循环。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "流程分流阀",
+    "equipmentDesc": "阿智掌握了巡检跳过脏数据与紧急熔断拉闸的本领！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "模拟接口巡检拿回的一串 HTTP 状态码。"
+    },
+    {
+      "line": 2,
+      "plain": "用 for 逐个巡检 status_list 里的每一个状态码。"
+    },
+    {
+      "line": 3,
+      "plain": "先做异常过滤：负数状态码显然是脏数据。"
+    },
+    {
+      "line": 4,
+      "plain": "打印一条提示，告诉大家这个无效码被跳过了。"
+    },
+    {
+      "line": 5,
+      "plain": "continue 意思是“这轮不管了，直接看下一个状态码”。"
+    },
+    {
+      "line": 6,
+      "plain": "match/case 像多路开关，按不同状态码精准分流。"
+    },
+    {
+      "line": 7,
+      "plain": "命中 200 状态码分支。"
+    },
+    {
+      "line": 8,
+      "plain": "打印接口正常提示。"
+    },
+    {
+      "line": 9,
+      "plain": "命中 404 状态码分支。"
+    },
+    {
+      "line": 10,
+      "plain": "打印接口路径不存在警告。"
+    },
+    {
+      "line": 11,
+      "plain": "命中 500 严重故障分支。"
+    },
+    {
+      "line": 12,
+      "plain": "打印崩溃警报。"
+    },
+    {
+      "line": 13,
+      "plain": "break 直接拉响急停，后面的状态码不再继续查了！"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "定义待巡检的状态码列表，里边混有 -1 无效码和 500 崩溃码。"
+    },
+    {
+      "line": 2,
+      "plain": "准备空列表 checked_codes，用来记录真正检查过的有效码。"
+    },
+    {
+      "line": 4,
+      "plain": "遍历每一个状态码。"
+    },
+    {
+      "line": 5,
+      "plain": "遇到小于 0 的脏数据就准备跳过。"
+    },
+    {
+      "line": 6,
+      "plain": "打印跳过日志，方便排障回溯。"
+    },
+    {
+      "line": 7,
+      "plain": "continue 跳过本轮，后面的 append 和 match 都不会执行。"
+    },
+    {
+      "line": 8,
+      "plain": "把有效状态码记录进 checked_codes。"
+    },
+    {
+      "line": 9,
+      "plain": "使用 Python 3.10+ 的 match 语法做清晰分流。"
+    },
+    {
+      "line": 10,
+      "plain": "如果是 200。"
+    },
+    {
+      "line": 11,
+      "plain": "输出接口正常。"
+    },
+    {
+      "line": 12,
+      "plain": "如果是 404。"
+    },
+    {
+      "line": 13,
+      "plain": "输出路径不存在警告。"
+    },
+    {
+      "line": 14,
+      "plain": "如果是 500。"
+    },
+    {
+      "line": 15,
+      "plain": "输出服务端崩溃告警。"
+    },
+    {
+      "line": 16,
+      "plain": "break 立刻终止整场循环，最后的 200 不会被查到。"
+    },
+    {
+      "line": 18,
+      "plain": "打印最终实际被检查过的状态码清单。"
+    }
+  ]
+}

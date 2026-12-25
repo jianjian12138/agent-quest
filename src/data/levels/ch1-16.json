@@ -1,0 +1,146 @@
+{
+  "id": "ch1-16",
+  "chapterId": "chapter-16",
+  "order": 16,
+  "track": "side",
+  "title": "【实战 6】自学 datetime：给账本加上日期",
+  "subtitle": "掌握 strptime / strftime 与 timedelta，算出 Bug 修复耗时与复盘会日期",
+  "knowledgeTags": [
+    "四步自学新模块法",
+    "strptime vs strftime 互转",
+    "timedelta 日期推算"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "第 1 大陆最后一关了！我想算清这个 Bug 从 2026-10-15 到 2026-10-20 到底修了几天，并顺手定下 7 天后的复盘会日期！"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "strptime 和 strftime 长得几乎一模一样，我老是记混！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "看中间那个字母：`p` 是 Parse（把文字嚼碎解析成日期），`f` 是 Format（把日期打扮成中文文字）！通关后阿智就进化成 Stage 1 啦！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "遇到新模块先按“列需求→查函数→写最小代码→测边界”四步走；`strptime` 把字符串解析为日期对象以便加减；`timedelta(days=N)` 推算 N 天后的日期；`strftime` 把日期格式化成中文文字。",
+    "analogy": "把字符串 `\"2026-10-15\"` 想象成冷冻牛排，不能直接计算；`strptime`（p=Parse）是解冻成能加工的日期对象，相减得 `.days`；`strftime`（f=Format）是摆盘端上桌，变成漂亮的 `\"2026年10月27日\"`！",
+    "exampleCode": "from datetime import datetime, timedelta\ncreate_dt = datetime.strptime(\"2026-10-15\", \"%Y-%m-%d\")\nresolve_dt = datetime.strptime(\"2026-10-20\", \"%Y-%m-%d\")\ncost_days = (resolve_dt - create_dt).days\nreview_dt = resolve_dt + timedelta(days=7)\nprint(f\"⏱️ 修复耗时：{cost_days} 天\")\nprint(\"📅 复盘会日期：\", review_dt.strftime(\"%Y年%m月%d日\"))",
+    "exampleExplanation": "两个 `datetime` 对象直接相减后，读取 `.days` 属性就能拿到精确的天数差。"
+  },
+  "starterCode": "# 🎯 第 16 关（支线·第 1 大陆收官）任务：计算 Bug 修复耗时与复盘会日期\nfrom datetime import datetime, timedelta\n\nbug_create_str = \"2026-10-15\"\nresolve_str = \"2026-10-20\"\n\n# TODO 1：用 datetime.strptime(..., \"%Y-%m-%d\") 把两个字符串解析为日期对象\ncreate_dt = None\nresolve_dt = None\n\n# TODO 2：计算相差天数 (resolve_dt - create_dt).days\ncost_days = 0\n\n# TODO 3：用 timedelta(days=7) 往后推算 7 天，并用 strftime(\"%Y年%m月%d日\") 格式化\nreview_str = \"\"\n\nprint(f\"⏱️ 该 Bug 从提交到修复一共耗费了：{cost_days} 天\")\nprint(\"📅 线上故障复盘会日期：\", review_str)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "解析用 `datetime.strptime(字符串, \"%Y-%m-%d\")`；相减后取 `.days`；加 7 天用 `resolve_dt + timedelta(days=7)` 再调用 `.strftime(\"%Y年%m月%d日\")`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "create_dt = datetime.strptime(bug_create_str, \"%Y-%m-%d\")\nresolve_dt = datetime.strptime(resolve_str, \"%Y-%m-%d\")\ncost_days = (resolve_dt - create_dt).days\nreview_dt = resolve_dt + timedelta(days=7)\nreview_str = review_dt.strftime(\"%Y年%m月%d日\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from datetime import datetime, timedelta\n\nbug_create_str = \"2026-10-15\"\nresolve_str = \"2026-10-20\"\n\ncreate_dt = datetime.strptime(bug_create_str, \"%Y-%m-%d\")\nresolve_dt = datetime.strptime(resolve_str, \"%Y-%m-%d\")\ncost_days = (resolve_dt - create_dt).days\n\nreview_dt = resolve_dt + timedelta(days=7)\nreview_str = review_dt.strftime(\"%Y年%m月%d日\")\n\nprint(f\"⏱️ 该 Bug 从提交到修复一共耗费了：{cost_days} 天\")\nprint(\"📅 线上故障复盘会日期：\", review_str)"
+    }
+  ],
+  "solutionCode": "from datetime import datetime, timedelta\n\nbug_create_str = \"2026-10-15\"\nresolve_str = \"2026-10-20\"\n\ncreate_dt = datetime.strptime(bug_create_str, \"%Y-%m-%d\")\nresolve_dt = datetime.strptime(resolve_str, \"%Y-%m-%d\")\ncost_days = (resolve_dt - create_dt).days\n\nreview_dt = resolve_dt + timedelta(days=7)\nreview_str = review_dt.strftime(\"%Y年%m月%d日\")\n\nprint(f\"⏱️ 该 Bug 从提交到修复一共耗费了：{cost_days} 天\")\nprint(\"📅 线上故障复盘会日期：\", review_str)",
+  "testCases": [
+    {
+      "id": "tc-cost-days",
+      "title": "修复耗时 cost_days 精确算出 5 天",
+      "assertCode": "assert _user_ns.get('cost_days') == 5, f'期望 cost_days 为 5，实际为 {_user_ns.get(\"cost_days\")}'",
+      "failHint": "使用 (resolve_dt - create_dt).days 计算相差天数。"
+    },
+    {
+      "id": "tc-review-date",
+      "title": "复盘会日期正确格式化为「2026年10月27日」",
+      "assertCode": "assert _user_ns.get('review_str') == '2026年10月27日', f'期望 review_str 为 2026年10月27日，实际为 {_user_ns.get(\"review_str\")}'\nassert '2026年10月27日' in _captured_stdout, '输出中未找到 2026年10月27日'",
+      "failHint": "用 resolve_dt + timedelta(days=7) 推算，再用 .strftime(\"%Y年%m月%d日\") 格式化。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "日历推算表",
+    "equipmentDesc": "恭喜征服第 1 大陆！阿智解锁 Stage 1「青色记忆背包」！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "从标准库 datetime 请出时间对象 datetime 和时间差 timedelta。"
+    },
+    {
+      "line": 2,
+      "plain": "strptime 把日期文字“翻译”成能做加减法的真正时间对象。"
+    },
+    {
+      "line": 3,
+      "plain": "同样把修复日期字符串解析成时间对象。"
+    },
+    {
+      "line": 4,
+      "plain": "两个时间直接相减再取 .days，立刻算出修复耗时 5 天！"
+    },
+    {
+      "line": 5,
+      "plain": "加上 timedelta(days=7)，自动推算出 7 天后的复盘会日期。"
+    },
+    {
+      "line": 6,
+      "plain": "打印修复耗时天数。"
+    },
+    {
+      "line": 7,
+      "plain": "strftime 把时间对象“格式化”成友好的中文年月日字符串。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "按需导入 datetime 和 timedelta。"
+    },
+    {
+      "line": 3,
+      "plain": "定义 Bug 创建日期字符串。"
+    },
+    {
+      "line": 4,
+      "plain": "定义 Bug 修复日期字符串。"
+    },
+    {
+      "line": 6,
+      "plain": "把创建日期文字解析成 datetime 对象。"
+    },
+    {
+      "line": 7,
+      "plain": "把修复日期文字解析成 datetime 对象。"
+    },
+    {
+      "line": 8,
+      "plain": "做时间减法并取 .days 得到相差天数。"
+    },
+    {
+      "line": 10,
+      "plain": "往后推 7 天，自动处理跨月/跨年。"
+    },
+    {
+      "line": 11,
+      "plain": "格式化成 “YYYY年MM月DD日” 中文格式。"
+    },
+    {
+      "line": 13,
+      "plain": "打印 Bug 总耗时。"
+    },
+    {
+      "line": 14,
+      "plain": "打印最终排期的复盘会日期。"
+    }
+  ]
+}

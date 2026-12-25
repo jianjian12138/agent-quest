@@ -1,0 +1,69 @@
+{
+  "id": "ch2-06",
+  "chapterId": "continent-2",
+  "order": 22,
+  "track": "side",
+  "title": "【15】闭包：函数里嵌函数与 nonlocal 记忆",
+  "subtitle": "造一个带独立限流计数器的闭包函数，理解装饰器的前置地基",
+  "knowledgeTags": [
+    "外层函数返回内层函数",
+    "捕获外层自由变量",
+    "nonlocal 修改外层计数"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "我想给每个用户发一张“最多调用 3 次 AI”的体验券，又不想定义一堆全局变量！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用闭包！外层函数把剩余次数打包成一个“随身小背包”塞给内层函数，每次调用自动扣 1！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "闭包就是“外层函数返回内层函数，且内层函数记住了外层函数的变量”。如果需要修改外层整数等不可变变量，在内层加上 `nonlocal 变量名`。",
+    "analogy": "就像给外派员工配了个“私有记账本”：两个员工各自拿着自己的闭包包，互相绝对不串台！",
+    "exampleCode": "def make_counter():\n    count = 0\n    def inc():\n        nonlocal count\n        count += 1\n        return count\n    return inc",
+    "exampleExplanation": "每次调用 `make_counter()` 都会得到一个拥有独立 `count` 的新计数器。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 6 关（支线）：编写带调用上限的闭包限流器\ndef make_quota_checker(limit: int):\n    used = 0\n\n    def check() -> bool:\n        # TODO：用 nonlocal used 修改外层变量\n        # 若 used < limit，则 used += 1 并返回 True；否则返回 False\n        pass\n\n    return check\n\nallow = make_quota_checker(2)\nresults = [allow(), allow(), allow()]\nprint(\"限流判定：\", results)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `check()` 第一行写 `nonlocal used`，然后判断是否小于 `limit`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "def check() -> bool:\n    nonlocal used\n    if used < limit:\n        used += 1\n        return True\n    return False"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def make_quota_checker(limit: int):\n    used = 0\n\n    def check() -> bool:\n        nonlocal used\n        if used < limit:\n            used += 1\n            return True\n        return False\n\n    return check\n\nallow = make_quota_checker(2)\nresults = [allow(), allow(), allow()]\nprint(\"限流判定：\", results)"
+    }
+  ],
+  "solutionCode": "def make_quota_checker(limit: int):\n    used = 0\n\n    def check() -> bool:\n        nonlocal used\n        if used < limit:\n            used += 1\n            return True\n        return False\n\n    return check\n\nallow = make_quota_checker(2)\nresults = [allow(), allow(), allow()]\nprint(\"限流判定：\", results)",
+  "testCases": [
+    {
+      "id": "tc-quota-basic",
+      "title": "上限 2 次时三次调用返回 [True, True, False]",
+      "assertCode": "assert _user_ns['results'] == [True, True, False], f'实际为 {_user_ns[\"results\"]}'",
+      "failHint": "使用 nonlocal used 并在 used < limit 时自增返回 True。"
+    },
+    {
+      "id": "tc-quota-isolated",
+      "title": "两个闭包实例的计数器互不干扰",
+      "assertCode": "fn = _user_ns['make_quota_checker']\na = fn(1)\nb = fn(2)\nassert [a(), a(), b(), b(), b()] == [True, False, True, True, False]",
+      "failHint": "确保 used 定义在 make_quota_checker 内部而非全局。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "随身闭包小包",
+    "equipmentDesc": "打通装饰器最核心的底层概念！"
+  }
+}

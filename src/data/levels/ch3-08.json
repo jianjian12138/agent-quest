@@ -1,0 +1,69 @@
+{
+  "id": "ch3-08",
+  "chapterId": "continent-3",
+  "order": 37,
+  "track": "main",
+  "title": "【爬虫02】URL 拆解与 HTTP 状态码分类",
+  "subtitle": "用 urllib.parse 拆解 URL 域名、路径与查询参数，并对状态码分级",
+  "knowledgeTags": [
+    "urlparse 拆解 URL",
+    "parse_qs 解析查询参数",
+    "HTTP 2xx/4xx/5xx 含义"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "接口报错 404 和 500 到底谁背锅？还有 URL 里 `?page=2&tag=ai` 怎么稳稳拆出来？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "记住口诀：2xx 成功，4xx 客户端请求有问题，5xx 服务器炸了！拆 URL 直接用标准库 `urllib.parse`！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`urlparse(url)` 把 URL 拆成 `scheme`（协议）、`netloc`（域名）、`path`（路径）和 `query`（参数串）；再用 `parse_qs(query)` 把参数转成字典。",
+    "analogy": "URL 就像快递面单：`netloc` 是城市小区，`path` 是几号楼几室，`query` 是“放门口别按门铃”的备注！",
+    "exampleCode": "from urllib.parse import urlparse, parse_qs\nu = urlparse(\"https://api.demo.com/books?page=2&sort=hot\")\nparams = parse_qs(u.query)\nprint(u.netloc, u.path, params[\"page\"][0])",
+    "exampleExplanation": "`parse_qs` 的每个值都是列表（因为 URL 允许同名参数重复），取第一个用 `[0]`。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 8 关（主线）：拆解 URL 与分类 HTTP 状态码\nfrom urllib.parse import urlparse, parse_qs\n\ndef inspect_url(url: str) -> dict:\n    # TODO 1：用 urlparse 与 parse_qs 返回 {\"host\": ..., \"path\": ..., \"page\": ...}\n    return {}\n\ndef classify_status(code: int) -> str:\n    # TODO 2：200~299 返回 \"ok\"，400~499 返回 \"client_error\"，500~599 返回 \"server_error\"\n    return \"other\"\n\ninfo = inspect_url(\"https://books.example.com/list?page=3&tag=python\")\nstatus_map = [classify_status(200), classify_status(404), classify_status(503)]\nprint(info, status_map)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`u = urlparse(url)`，`q = parse_qs(u.query)`，`page` 取 `q.get(\"page\", [\"1\"])[0]`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "u = urlparse(url)\nq = parse_qs(u.query)\nreturn {\"host\": u.netloc, \"path\": u.path, \"page\": q.get(\"page\", [\"1\"])[0]}"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from urllib.parse import urlparse, parse_qs\n\ndef inspect_url(url: str) -> dict:\n    u = urlparse(url)\n    q = parse_qs(u.query)\n    return {\"host\": u.netloc, \"path\": u.path, \"page\": q.get(\"page\", [\"1\"])[0]}\n\ndef classify_status(code: int) -> str:\n    if 200 <= code < 300:\n        return \"ok\"\n    if 400 <= code < 500:\n        return \"client_error\"\n    if 500 <= code < 600:\n        return \"server_error\"\n    return \"other\"\n\ninfo = inspect_url(\"https://books.example.com/list?page=3&tag=python\")\nstatus_map = [classify_status(200), classify_status(404), classify_status(503)]\nprint(info, status_map)"
+    }
+  ],
+  "solutionCode": "from urllib.parse import urlparse, parse_qs\n\ndef inspect_url(url: str) -> dict:\n    u = urlparse(url)\n    q = parse_qs(u.query)\n    return {\"host\": u.netloc, \"path\": u.path, \"page\": q.get(\"page\", [\"1\"])[0]}\n\ndef classify_status(code: int) -> str:\n    if 200 <= code < 300:\n        return \"ok\"\n    if 400 <= code < 500:\n        return \"client_error\"\n    if 500 <= code < 600:\n        return \"server_error\"\n    return \"other\"\n\ninfo = inspect_url(\"https://books.example.com/list?page=3&tag=python\")\nstatus_map = [classify_status(200), classify_status(404), classify_status(503)]\nprint(info, status_map)",
+  "testCases": [
+    {
+      "id": "tc-url-inspect",
+      "title": "URL 正确拆解出 host、path 与 page='3'",
+      "assertCode": "assert _user_ns['info'] == {'host': 'books.example.com', 'path': '/list', 'page': '3'}",
+      "failHint": "使用 urlparse(url) 与 parse_qs(u.query)。"
+    },
+    {
+      "id": "tc-status-class",
+      "title": "状态码 200/404/503 正确分类为 ok/client_error/server_error",
+      "assertCode": "assert _user_ns['status_map'] == ['ok', 'client_error', 'server_error']",
+      "failHint": "分别判断 200~299、400~499、500~599 区间。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "URL 拆解钳",
+    "equipmentDesc": "一眼看穿请求地址与 HTTP 状态码的锅是谁的！"
+  }
+}

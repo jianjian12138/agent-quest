@@ -1,0 +1,158 @@
+{
+  "id": "ch1-10",
+  "chapterId": "chapter-10",
+  "order": 10,
+  "track": "side",
+  "title": "【实战 3】读懂报错与调试：try/except 与 repr()",
+  "subtitle": "用 repr() 照妖镜捉住隐形换行符，用 try/except 优雅拦截脏数据",
+  "knowledgeTags": [
+    "从下往上读 Traceback",
+    "try / except 异常拦截",
+    "repr() 照妖镜抓隐形字符"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "这组外部导入的金额 [\"88.5\\n\", \"八十元\", \"12.0\"] 一跑就崩，而且普通 print() 根本看不出尾巴上有换行符！"
+    },
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "遇到一条脏数据就让整个报表崩盘太糟了，能不能跳过它继续算？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "这正是支线神技！用 `repr()` 照妖镜让隐形字符现原形，再用 `try / except ValueError` 稳稳兜底！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "读报错栈永远从最后一行往上看（死因类型 + 报错行号）；`repr(x)` 会显式打印引号与 `\\n` 等隐藏字符；`try / except ValueError` 能在数据转换失败时跳过而不崩盘。",
+    "analogy": "`print()` 像普通镜子，只给你看表面；`repr()` 是调试照妖镜，会把 `'88.5\\n'` 尾巴上躲着的换行符照得清清楚楚！`try/except` 则是给程序装上的安全气囊。",
+    "exampleCode": "raw_inputs = [\"88.5\\n\", \"八十元\", \"12.0\"]\nvalid_total = 0.0\nfor idx, raw in enumerate(raw_inputs, start=1):\n    print(f\"🔍 第{idx}项原始模样: {repr(raw)}\")\n    try:\n        clean_num = float(raw.strip())\n        valid_total += clean_num\n    except ValueError as e:\n        print(f\"  ⚠️ 第{idx}项无法转为数字，已跳过：{e}\")\nprint(f\"✅ 排除脏数据后总金额：¥{valid_total:.2f}\")",
+    "exampleExplanation": "`raw.strip()` 会先剥掉首尾空白和 `\\n` 换行符；遇到 `\"八十元\"` 时触发 `ValueError` 被 `except` 安全接住，程序继续算完 `12.0`。"
+  },
+  "starterCode": "# 🎯 第 10 关（支线）任务：清洗脏金额数据并安全求和\nraw_inputs = [\"88.5\\n\", \"八十元\", \"12.0\"]\nvalid_total = 0.0\n\nfor idx, raw in enumerate(raw_inputs, start=1):\n    # TODO 1：用 repr(raw) 打印原始模样（照妖镜调试）\n    print(f\"🔍 第{idx}项原始模样: {repr(raw)}\")\n    \n    # TODO 2：用 try...except ValueError 包住 float(raw.strip())\n    # 转换成功就累加到 valid_total；失败就打印跳过提示不崩溃！\n    pass\n\nprint(f\"✅ 排除脏数据后安全算出的总金额：¥{valid_total:.2f}\")\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `try:` 里写 `clean_num = float(raw.strip())` 和 `valid_total += clean_num`；在 `except ValueError as e:` 里打印跳过提示即可。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "try:\n    clean_num = float(raw.strip())\n    valid_total += clean_num\nexcept ValueError as e:\n    print(f\"⚠️ 跳过第{idx}项: {e}\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "raw_inputs = [\"88.5\\n\", \"八十元\", \"12.0\"]\nvalid_total = 0.0\n\nfor idx, raw in enumerate(raw_inputs, start=1):\n    print(f\"🔍 第{idx}项原始模样: {repr(raw)}\")\n    try:\n        clean_num = float(raw.strip())\n        valid_total += clean_num\n    except ValueError as e:\n        print(f\"  ⚠️ 第{idx}项无法转为数字，已跳过！底层报错原因: {e}\")\n\nprint(f\"✅ 排除脏数据后安全算出的总金额：¥{valid_total:.2f}\")"
+    }
+  ],
+  "solutionCode": "raw_inputs = [\"88.5\\n\", \"八十元\", \"12.0\"]\nvalid_total = 0.0\n\nfor idx, raw in enumerate(raw_inputs, start=1):\n    print(f\"🔍 第{idx}项原始模样: {repr(raw)}\")\n    try:\n        clean_num = float(raw.strip())\n        valid_total += clean_num\n    except ValueError as e:\n        print(f\"  ⚠️ 第{idx}项无法转为数字，已跳过！底层报错原因: {e}\")\n\nprint(f\"✅ 排除脏数据后安全算出的总金额：¥{valid_total:.2f}\")",
+  "testCases": [
+    {
+      "id": "tc-valid-total",
+      "title": "跳过脏数据后 valid_total 精确等于 100.5",
+      "assertCode": "assert abs(_user_ns.get('valid_total', 0.0) - 100.5) < 1e-6, f'期望 valid_total 为 100.5，实际为 {_user_ns.get(\"valid_total\")}'",
+      "failHint": "使用 float(raw.strip()) 并在 try/except ValueError 里累加到 valid_total。"
+    },
+    {
+      "id": "tc-repr-and-skip",
+      "title": "使用 repr() 暴露了隐形换行符 \\n 并打印 ¥100.50",
+      "assertCode": "assert '\\\\n' in _captured_stdout, '输出中没有看到 repr() 照出的 \\\\n 换行符'\nassert '¥100.50' in _captured_stdout, '输出中未找到最终汇总 ¥100.50'",
+      "failHint": "保留 print(f\"...{repr(raw)}\") 并确保最后打印了 ¥{valid_total:.2f}。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "排错照妖镜",
+    "equipmentDesc": "阿智学会了用 repr() 捕捉隐形字符，并用异常护盾优雅跳过脏数据！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "模拟脏数据：带换行的数字、纯中文数字、正常数字。"
+    },
+    {
+      "line": 2,
+      "plain": "准备累加器 valid_total 从 0.0 开始记账。"
+    },
+    {
+      "line": 3,
+      "plain": "enumerate(..., start=1) 同时拿到“第几项序号”和元素本身。"
+    },
+    {
+      "line": 4,
+      "plain": "repr() 是照妖镜，能把看不见的 \\n 换行符原形毕露打印出来！"
+    },
+    {
+      "line": 5,
+      "plain": "try 划出安全保护区：大胆尝试清洗并转换数字。"
+    },
+    {
+      "line": 6,
+      "plain": ".strip() 去掉头尾换行/空格，再用 float() 转小数。"
+    },
+    {
+      "line": 7,
+      "plain": "转换成功才累加进总金额。"
+    },
+    {
+      "line": 8,
+      "plain": "万一碰到“八十元”转不了，精准捕获 ValueError，不让程序炸！"
+    },
+    {
+      "line": 9,
+      "plain": "打印友好警告和原因，继续处理下一条数据。"
+    },
+    {
+      "line": 10,
+      "plain": "打印跳过脏数据后安全算出的总金额。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "输入包含换行符脏数据和无法转换的中文数字。"
+    },
+    {
+      "line": 2,
+      "plain": "初始化合法金额总计 valid_total。"
+    },
+    {
+      "line": 4,
+      "plain": "带序号遍历每一条原始输入。"
+    },
+    {
+      "line": 5,
+      "plain": "用 repr() 暴露隐藏的换行符，排查脏数据一绝。"
+    },
+    {
+      "line": 6,
+      "plain": "进入 try 防崩保护区。"
+    },
+    {
+      "line": 7,
+      "plain": "先去空白再转小数，双保险处理合法数字。"
+    },
+    {
+      "line": 8,
+      "plain": "累加有效金额。"
+    },
+    {
+      "line": 9,
+      "plain": "精准接住 ValueError（不要一把梭乱吞所有错误）。"
+    },
+    {
+      "line": 10,
+      "plain": "记录跳过了哪一项及底层报错原因。"
+    },
+    {
+      "line": 12,
+      "plain": "输出清洗后的正确总额 ¥100.50。"
+    }
+  ]
+}

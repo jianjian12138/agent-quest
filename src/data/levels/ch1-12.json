@@ -1,0 +1,190 @@
+{
+  "id": "ch1-12",
+  "chapterId": "chapter-12",
+  "order": 12,
+  "track": "main",
+  "title": "【08】面向对象：类（class）、继承与多态",
+  "subtitle": "造出带独立记忆本的 BaseAgent 父类，以及重写 reply() 的 QAAgent 子类",
+  "knowledgeTags": [
+    "class 与 __init__ 初始化",
+    "self 实例自身独立引用",
+    "继承与方法重写（多态）"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "我们现在要同时养两个机器人：产品阿智和测试大锤号，可绝不能让他俩的记忆本混在一起！"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "而且我希望测试大锤号能白嫖通用记忆功能，只重写自己生成边界用例的回复方式！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "这就该请出 `class` 造人图纸了！把 `self` 翻译成“我自己”，再让 `QAAgent(BaseAgent)` 继承父类并重写 `reply()`！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`class` 是创建对象的图纸，`__init__` 在创建时自动运行；`self` 代表“当前对象自己”，保证每个实例有独立不串台的数据；`class 子类(父类):` 可继承父类方法并重写实现多态。",
+    "analogy": "图纸里的 `self.memory = []` 就是“在**我自己**的肚子里装一个空记忆本”。所以 `pm_bot` 记的东西只进 `pm_bot` 的肚子，绝不会串到 `qa_bot` 里！",
+    "exampleCode": "class BaseAgent:\n    def __init__(self, name: str):\n        self.name = name\n        self.memory = []\n    def add_memory(self, msg: str):\n        self.memory.append(msg)\n    def reply(self) -> str:\n        return f\"[{self.name}] 已记住 {len(self.memory)} 条上下文\"\n\nclass QAAgent(BaseAgent):\n    def reply(self) -> str:\n        return f\"🔍 测试专家[{self.name}] 正在基于 {self.memory} 生成边界值用例！\"",
+    "exampleExplanation": "喊同一个口令 `.reply()`，父类和子类做出不同的专业反应，这就是面向对象里的“多态”。"
+  },
+  "starterCode": "# 🎯 第 12 关任务：定义 BaseAgent 父类与继承自它的 QAAgent 子类\nclass BaseAgent:\n    def __init__(self, name: str):\n        self.name = name\n        self.memory = []\n\n    def add_memory(self, msg: str):\n        self.memory.append(msg)\n\n    def reply(self) -> str:\n        return f\"[{self.name}] 已记住 {len(self.memory)} 条上下文\"\n\n# TODO 1：定义子类 QAAgent 继承自 BaseAgent，并重写 reply(self) 方法：\n# 返回 f\"🔍 测试专家[{self.name}] 正在基于 {self.memory} 生成边界值用例！\"\nclass QAAgent(BaseAgent):\n    pass\n\npm_bot = BaseAgent(\"产品阿智\")\nqa_bot = QAAgent(\"测试大锤号\")\npm_bot.add_memory(\"需求：满100减50\")\nqa_bot.add_memory(\"风险：并发连点未防重\")\n\nprint(pm_bot.reply())\nprint(qa_bot.reply())\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `class QAAgent(BaseAgent):` 下面删掉 `pass`，定义 `def reply(self) -> str:` 并 `return` 包含 `测试专家`、`self.name` 与 `self.memory` 的 f-string。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "class QAAgent(BaseAgent):\n    def reply(self) -> str:\n        return f\"🔍 测试专家[{self.name}] 正在基于 {self.memory} 生成边界值用例！\""
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "class BaseAgent:\n    def __init__(self, name: str):\n        self.name = name\n        self.memory = []\n\n    def add_memory(self, msg: str):\n        self.memory.append(msg)\n\n    def reply(self) -> str:\n        return f\"[{self.name}] 已记住 {len(self.memory)} 条上下文\"\n\nclass QAAgent(BaseAgent):\n    def reply(self) -> str:\n        return f\"🔍 测试专家[{self.name}] 正在基于 {self.memory} 生成边界值用例！\"\n\npm_bot = BaseAgent(\"产品阿智\")\nqa_bot = QAAgent(\"测试大锤号\")\npm_bot.add_memory(\"需求：满100减50\")\nqa_bot.add_memory(\"风险：并发连点未防重\")\n\nprint(pm_bot.reply())\nprint(qa_bot.reply())"
+    }
+  ],
+  "solutionCode": "class BaseAgent:\n    def __init__(self, name: str):\n        self.name = name\n        self.memory = []\n\n    def add_memory(self, msg: str):\n        self.memory.append(msg)\n\n    def reply(self) -> str:\n        return f\"[{self.name}] 已记住 {len(self.memory)} 条上下文\"\n\nclass QAAgent(BaseAgent):\n    def reply(self) -> str:\n        return f\"🔍 测试专家[{self.name}] 正在基于 {self.memory} 生成边界值用例！\"\n\npm_bot = BaseAgent(\"产品阿智\")\nqa_bot = QAAgent(\"测试大锤号\")\npm_bot.add_memory(\"需求：满100减50\")\nqa_bot.add_memory(\"风险：并发连点未防重\")\n\nprint(pm_bot.reply())\nprint(qa_bot.reply())",
+  "testCases": [
+    {
+      "id": "tc-inheritance",
+      "title": "QAAgent 正确继承自 BaseAgent 且记忆互不串台",
+      "assertCode": "assert issubclass(_user_ns['QAAgent'], _user_ns['BaseAgent']), 'QAAgent 必须继承自 BaseAgent'\nassert _user_ns['pm_bot'].memory != _user_ns['qa_bot'].memory, '两个实例的记忆本必须互相独立'",
+      "failHint": "确认写了 class QAAgent(BaseAgent): 且没有修改 BaseAgent 的 self.memory。"
+    },
+    {
+      "id": "tc-polymorphism",
+      "title": "QAAgent.reply() 成功重写并体现多态输出",
+      "assertCode": "_pm_msg = _user_ns['pm_bot'].reply()\n_qa_msg = _user_ns['qa_bot'].reply()\nassert '已记住 1 条上下文' in _pm_msg, 'pm_bot 应保留父类 reply() 行为'\nassert '测试专家' in _qa_msg and '边界值用例' in _qa_msg, f'qa_bot.reply() 输出不符合预期：{_qa_msg}'",
+      "failHint": "在 QAAgent 里重写 def reply(self) -> str: 并返回指定的测试专家文案。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "特工造物图纸",
+    "equipmentDesc": "阿智掌握了类、独立记忆隔离、继承与多态核心内功！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "定义一个 Agent 基础蓝图（父类 BaseAgent）。"
+    },
+    {
+      "line": 2,
+      "plain": "__init__ 是出厂设置：创建对象时自动执行，self 指代它自己。"
+    },
+    {
+      "line": 3,
+      "plain": "给每个 Agent 实例挂上自己的名字。"
+    },
+    {
+      "line": 4,
+      "plain": "给每个 Agent 准备一个独立的记忆列表（互不串台）。"
+    },
+    {
+      "line": 5,
+      "plain": "定义一个方法，往自己的记忆里塞新上下文。"
+    },
+    {
+      "line": 6,
+      "plain": "追加一条消息到 self.memory。"
+    },
+    {
+      "line": 7,
+      "plain": "定义统一的 reply() 回复方法。"
+    },
+    {
+      "line": 8,
+      "plain": "汇报自己当前记住了多少条上下文。"
+    },
+    {
+      "line": 10,
+      "plain": "QAAgent 继承 BaseAgent：不用重写 __init__ 和 add_memory！"
+    },
+    {
+      "line": 11,
+      "plain": "重写 reply() 就是“多态”：同样喊 reply，测试专家说出不同话。"
+    },
+    {
+      "line": 12,
+      "plain": "返回测试专家专属的边界值用例回复。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "声明父类 BaseAgent 作为所有数字员工的共同模板。"
+    },
+    {
+      "line": 2,
+      "plain": "初始化方法接收名字参数。"
+    },
+    {
+      "line": 3,
+      "plain": "绑定实例属性 name。"
+    },
+    {
+      "line": 4,
+      "plain": "为每个实例分配专属空记忆列表。"
+    },
+    {
+      "line": 6,
+      "plain": "新增记忆方法 add_memory。"
+    },
+    {
+      "line": 7,
+      "plain": "把新消息追加进当前对象的记忆。"
+    },
+    {
+      "line": 9,
+      "plain": "父类默认回复方法。"
+    },
+    {
+      "line": 10,
+      "plain": "返回已记忆的条数。"
+    },
+    {
+      "line": 12,
+      "plain": "子类 QAAgent 继承父类全部能力。"
+    },
+    {
+      "line": 13,
+      "plain": "覆盖父类 reply()，体现多态定制。"
+    },
+    {
+      "line": 14,
+      "plain": "输出带记忆内容的 QA 专属回复。"
+    },
+    {
+      "line": 16,
+      "plain": "造出第一个普通产品机器人实例 pm_bot。"
+    },
+    {
+      "line": 17,
+      "plain": "造出第二个测试专家机器人实例 qa_bot。"
+    },
+    {
+      "line": 18,
+      "plain": "只往产品机器人里塞需求记忆。"
+    },
+    {
+      "line": 19,
+      "plain": "只往测试机器人里塞风险记忆。"
+    },
+    {
+      "line": 21,
+      "plain": "调用父类 reply()，输出产品阿智的状态。"
+    },
+    {
+      "line": 22,
+      "plain": "调用子类 reply()，输出测试大锤号的专业分析。"
+    }
+  ]
+}

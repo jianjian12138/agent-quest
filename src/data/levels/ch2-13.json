@@ -1,0 +1,69 @@
+{
+  "id": "ch2-13",
+  "chapterId": "continent-2",
+  "order": 29,
+  "track": "main",
+  "title": "【22】async/await：并发查询三个订单",
+  "subtitle": "用 async def + await asyncio.gather 同时发射多个异步任务（第 2 大陆收官）",
+  "knowledgeTags": [
+    "async def 与 await 让出控制权",
+    "asyncio.gather 批量并发",
+    "严禁混用阻塞 time.sleep"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "第 2 大陆最后一战！阿智串行查 3 个订单接口要 0.6 秒，用户等得直催！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "上 `asyncio.gather` 同时发出去！哪个先回来先处理，总耗时只等于最慢那一个！通关阿智就装上 Stage 2 金属防撞护框！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "用 `async def` 定义协程函数，在等待 I/O 时用 `await asyncio.sleep(...)` 主动让出控制权；用 `await asyncio.gather(task1, task2, ...)` 把多个协程同时发射并发执行。",
+    "analogy": "串行就像点奶茶等一杯做好了再点下一杯；`asyncio.gather` 是同时拿三个叫号器，总时间等于最慢那杯奶茶！",
+    "exampleCode": "import asyncio\n\nasync def check_order(order_id: str, delay: float) -> dict:\n    await asyncio.sleep(delay)\n    return {\"order_id\": order_id, \"status\": \"OK\"}\n\nasync def main():\n    return await asyncio.gather(check_order(\"ORD-01\", 0.05), check_order(\"ORD-02\", 0.02))\n\nresults = asyncio.run(main())",
+    "exampleExplanation": "浏览器 Pyodide 运行器会自动把 `asyncio.run(...)` 桥接到事件循环，零报错！"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 13 关（主线·收官）：用 asyncio.gather 并发查询 3 个订单\nimport asyncio\n\ncompleted_order = []\n\nasync def async_check_order(order_id: str, delay: float) -> dict:\n    # TODO 1：使用 await asyncio.sleep(delay) 模拟非阻塞等待\n    pass\n    completed_order.append(order_id)\n    return {\"order_id\": order_id, \"status\": \"OK\"}\n\nasync def main():\n    # TODO 2：用 await asyncio.gather(...) 同时查询 ORD-01(0.06), ORD-02(0.01), ORD-03(0.03)\n    return []\n\nresults = asyncio.run(main())\nprint(\"并发结果：\", results)\nprint(\"完成顺序：\", completed_order)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `async_check_order` 里写 `await asyncio.sleep(delay)`；在 `main` 里 `return await asyncio.gather(async_check_order(...), ...)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "async def main():\n    return await asyncio.gather(\n        async_check_order(\"ORD-01\", 0.06),\n        async_check_order(\"ORD-02\", 0.01),\n        async_check_order(\"ORD-03\", 0.03),\n    )"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import asyncio\n\ncompleted_order = []\n\nasync def async_check_order(order_id: str, delay: float) -> dict:\n    await asyncio.sleep(delay)\n    completed_order.append(order_id)\n    return {\"order_id\": order_id, \"status\": \"OK\"}\n\nasync def main():\n    return await asyncio.gather(\n        async_check_order(\"ORD-01\", 0.06),\n        async_check_order(\"ORD-02\", 0.01),\n        async_check_order(\"ORD-03\", 0.03),\n    )\n\nresults = asyncio.run(main())\nprint(\"并发结果：\", results)\nprint(\"完成顺序：\", completed_order)"
+    }
+  ],
+  "solutionCode": "import asyncio\n\ncompleted_order = []\n\nasync def async_check_order(order_id: str, delay: float) -> dict:\n    await asyncio.sleep(delay)\n    completed_order.append(order_id)\n    return {\"order_id\": order_id, \"status\": \"OK\"}\n\nasync def main():\n    return await asyncio.gather(\n        async_check_order(\"ORD-01\", 0.06),\n        async_check_order(\"ORD-02\", 0.01),\n        async_check_order(\"ORD-03\", 0.03),\n    )\n\nresults = asyncio.run(main())\nprint(\"并发结果：\", results)\nprint(\"完成顺序：\", completed_order)",
+  "testCases": [
+    {
+      "id": "tc-gather-results",
+      "title": "asyncio.gather 保持返回结果与入参顺序一致（3 条）",
+      "assertCode": "res = _user_ns['results']\nassert len(res) == 3, f'期望 3 条结果，实际为 {res}'\nassert [r['order_id'] for r in res] == ['ORD-01', 'ORD-02', 'ORD-03']",
+      "failHint": "在 main 中 return await asyncio.gather(...) 并按 ORD-01/02/03 顺序传入。"
+    },
+    {
+      "id": "tc-concurrent-order",
+      "title": "最快的 ORD-02 最先完成（证明真的在并发而非串行）",
+      "assertCode": "done = _user_ns['completed_order']\nassert done == ['ORD-02', 'ORD-03', 'ORD-01'], f'完成顺序期望 [ORD-02, ORD-03, ORD-01]，实际为 {done}'",
+      "failHint": "确保使用 await asyncio.sleep(delay) 且通过 asyncio.gather 并发发射。"
+    }
+  ],
+  "reward": {
+    "xp": 120,
+    "equipmentName": "协程并发引擎",
+    "equipmentDesc": "恭喜征服第 2 大陆！阿智解锁 Stage 2「金属防撞护框」！"
+  }
+}

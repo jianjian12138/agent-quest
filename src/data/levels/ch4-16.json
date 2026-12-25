@@ -1,0 +1,69 @@
+{
+  "id": "ch4-16",
+  "chapterId": "continent-4",
+  "order": 57,
+  "track": "treasure",
+  "title": "【数据10】综合项目二：生成书店验收 JSON 报告",
+  "subtitle": "汇总总数、均价与高分精选书单，导出结构化报告（57 章 Python 收官）",
+  "knowledgeTags": [
+    "结构化报告组装",
+    "高分筛选与排序",
+    "json.dumps 中文导出"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "第 57 章！这是 Python 基础到进阶的最后一关，交出一份漂亮的书店验收报告 JSON！"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "全通第 4 大陆后，阿智就能戴上 Stage 4 琥珀色数据分析目镜，正式进军第 5 大陆 Agent 终极塔！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "把前面学过的筛选、均价、排序与 `json.dumps(..., ensure_ascii=False)` 串联起来，输出一份直接可供上游 Agent 或前端展示的结构化验收报告。",
+    "analogy": "就像把采购调研整理成一页 Executive Summary：一共几本、均价多少、五星推荐哪几本，一目了然！",
+    "exampleCode": "import json\nreport = {\n    \"total_books\": len(books),\n    \"avg_price\": round(sum(b[\"price\"] for b in books) / len(books), 2),\n    \"top_picks\": [b[\"title\"] for b in books if b[\"rating\"] >= 4.5],\n}\nreport_json = json.dumps(report, ensure_ascii=False)",
+    "exampleExplanation": "`ensure_ascii=False` 让导出的 JSON 保留清晰可读的中文！"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 16 关（藏宝·Python 57 章大收官）：生成书店验收 JSON 报告\nimport json\n\nbooks = [\n    {\"title\": \"Python 圣经\", \"price\": 60, \"rating\": 4.8},\n    {\"title\": \"普通入门书\", \"price\": 40, \"rating\": 3.9},\n    {\"title\": \"Agent 架构\", \"price\": 80, \"rating\": 4.9},\n]\n\n# TODO：构建包含 total_books、avg_price（保留2位小数）、top_picks（rating >= 4.5 的书名）的字典\n# 并用 json.dumps(report, ensure_ascii=False) 转为 report_json\nreport = {}\nreport_json = \"\"\n\nprint(report_json)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`total_books = len(books)`、`avg_price = round(sum(b[\"price\"] for b in books) / len(books), 2)`、`top_picks = [b[\"title\"] for b in books if b[\"rating\"] >= 4.5]`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "report = {\n    \"total_books\": len(books),\n    \"avg_price\": round(sum(b[\"price\"] for b in books) / len(books), 2),\n    \"top_picks\": [b[\"title\"] for b in books if b[\"rating\"] >= 4.5],\n}\nreport_json = json.dumps(report, ensure_ascii=False)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import json\n\nbooks = [\n    {\"title\": \"Python 圣经\", \"price\": 60, \"rating\": 4.8},\n    {\"title\": \"普通入门书\", \"price\": 40, \"rating\": 3.9},\n    {\"title\": \"Agent 架构\", \"price\": 80, \"rating\": 4.9},\n]\n\nreport = {\n    \"total_books\": len(books),\n    \"avg_price\": round(sum(b[\"price\"] for b in books) / len(books), 2),\n    \"top_picks\": [b[\"title\"] for b in books if b[\"rating\"] >= 4.5],\n}\nreport_json = json.dumps(report, ensure_ascii=False)\n\nprint(report_json)"
+    }
+  ],
+  "solutionCode": "import json\n\nbooks = [\n    {\"title\": \"Python 圣经\", \"price\": 60, \"rating\": 4.8},\n    {\"title\": \"普通入门书\", \"price\": 40, \"rating\": 3.9},\n    {\"title\": \"Agent 架构\", \"price\": 80, \"rating\": 4.9},\n]\n\nreport = {\n    \"total_books\": len(books),\n    \"avg_price\": round(sum(b[\"price\"] for b in books) / len(books), 2),\n    \"top_picks\": [b[\"title\"] for b in books if b[\"rating\"] >= 4.5],\n}\nreport_json = json.dumps(report, ensure_ascii=False)\n\nprint(report_json)",
+  "testCases": [
+    {
+      "id": "tc-report-dict",
+      "title": "报告字典字段 total_books=3, avg_price=60.0, top_picks 正确",
+      "assertCode": "r = _user_ns['report']\nassert r['total_books'] == 3\nassert r['avg_price'] == 60.0\nassert r['top_picks'] == ['Python 圣经', 'Agent 架构']",
+      "failHint": "检查 total_books / avg_price / top_picks 三个字段。"
+    },
+    {
+      "id": "tc-report-json",
+      "title": "report_json 为合法 JSON 字符串且保留中文不转义",
+      "assertCode": "import json\nraw = _user_ns['report_json']\nassert 'Agent 架构' in raw, '请使用 ensure_ascii=False 保留中文'\nassert json.loads(raw) == _user_ns['report']",
+      "failHint": "使用 json.dumps(report, ensure_ascii=False)。"
+    }
+  ],
+  "reward": {
+    "xp": 150,
+    "equipmentName": "全能分析报告卷轴",
+    "equipmentDesc": "恭喜征服全部 57 章 Python！阿智解锁 Stage 4「琥珀色数据分析目镜」！"
+  }
+}

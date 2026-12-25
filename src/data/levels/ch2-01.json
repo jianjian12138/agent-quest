@@ -1,0 +1,69 @@
+{
+  "id": "ch2-01",
+  "chapterId": "continent-2",
+  "order": 17,
+  "track": "main",
+  "title": "【10】魔法方法：让知识库对象支持 print/len/+",
+  "subtitle": "用 __str__、__len__ 和 __add__ 定制对象的可读打印、长度统计与合并",
+  "knowledgeTags": [
+    "双下划线魔法方法",
+    "__str__ 与 __len__ 定制",
+    "__add__ 运算符重载"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "欢迎来到第 2 大陆工程城！我把支付和营销两个知识库做成对象了，但直接 print 出来一串乱码地址，想合并还得手写拼接！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "给类加上 __str__、__len__、__add__ 这三个魔法方法，Python 就会在 print()、len() 和 + 号时自动在幕后调用它们！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "双下划线开头的魔法方法（Dunder Methods）不需要手动调用：执行 `print(obj)` 时自动调用 `__str__`，执行 `len(obj)` 时自动调用 `__len__`，执行 `obj1 + obj2` 时自动调用 `__add__`。",
+    "analogy": "就像给家电接上统一插座：插上 `print()` 插头就播报中文简介，插上 `len()` 插头就显示文档数量，插上 `+` 插头就把两个知识库焊成合体版！",
+    "exampleCode": "class KnowledgeBase:\n    def __init__(self, name: str, docs: list):\n        self.name = name\n        self.docs = docs\n\n    def __str__(self) -> str:\n        return f\"知识库【{self.name}】(含 {len(self.docs)} 篇文档)\"\n\n    def __len__(self) -> int:\n        return len(self.docs)\n\n    def __add__(self, other):\n        return KnowledgeBase(f\"{self.name}&{other.name}\", self.docs + other.docs)",
+    "exampleExplanation": "`__add__` 返回一个新的 `KnowledgeBase` 实例，避免直接修改原来的两个对象。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 1 关（主线）：为知识库类实现魔法方法\nclass KnowledgeBase:\n    def __init__(self, name: str, docs: list):\n        self.name = name\n        self.docs = docs\n\n    # TODO 1：实现 __str__，返回 \"知识库【{self.name}】(含 {len(self.docs)} 篇文档)\"\n    def __str__(self) -> str:\n        pass\n\n    # TODO 2：实现 __len__，返回文档数量\n    def __len__(self) -> int:\n        pass\n\n    # TODO 3：实现 __add__，合并名称(用&连接)和 docs 列表，返回新 KnowledgeBase\n    def __add__(self, other):\n        pass\n\nkb_pay = KnowledgeBase(\"支付排障库\", [\"ERR_40012手册\", \"证书更新指南\"])\nkb_promo = KnowledgeBase(\"营销排障库\", [\"ERR_50003手册\"])\nkb_all = kb_pay + kb_promo\nprint(kb_pay)\nprint(\"文档数：\", len(kb_pay))\nprint(\"合并后：\", kb_all)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`__str__` 返回 f-string；`__len__` 返回 `len(self.docs)`；`__add__` 返回 `KnowledgeBase(f\"{self.name}&{other.name}\", self.docs + other.docs)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "def __str__(self):\n    return f\"知识库【{self.name}】(含 {len(self.docs)} 篇文档)\"\ndef __len__(self):\n    return len(self.docs)\ndef __add__(self, other):\n    return KnowledgeBase(f\"{self.name}&{other.name}\", self.docs + other.docs)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "class KnowledgeBase:\n    def __init__(self, name: str, docs: list):\n        self.name = name\n        self.docs = docs\n\n    def __str__(self) -> str:\n        return f\"知识库【{self.name}】(含 {len(self.docs)} 篇文档)\"\n\n    def __len__(self) -> int:\n        return len(self.docs)\n\n    def __add__(self, other):\n        return KnowledgeBase(f\"{self.name}&{other.name}\", self.docs + other.docs)\n\nkb_pay = KnowledgeBase(\"支付排障库\", [\"ERR_40012手册\", \"证书更新指南\"])\nkb_promo = KnowledgeBase(\"营销排障库\", [\"ERR_50003手册\"])\nkb_all = kb_pay + kb_promo\nprint(kb_pay)\nprint(\"文档数：\", len(kb_pay))\nprint(\"合并后：\", kb_all)"
+    }
+  ],
+  "solutionCode": "class KnowledgeBase:\n    def __init__(self, name: str, docs: list):\n        self.name = name\n        self.docs = docs\n\n    def __str__(self) -> str:\n        return f\"知识库【{self.name}】(含 {len(self.docs)} 篇文档)\"\n\n    def __len__(self) -> int:\n        return len(self.docs)\n\n    def __add__(self, other):\n        return KnowledgeBase(f\"{self.name}&{other.name}\", self.docs + other.docs)\n\nkb_pay = KnowledgeBase(\"支付排障库\", [\"ERR_40012手册\", \"证书更新指南\"])\nkb_promo = KnowledgeBase(\"营销排障库\", [\"ERR_50003手册\"])\nkb_all = kb_pay + kb_promo\nprint(kb_pay)\nprint(\"文档数：\", len(kb_pay))\nprint(\"合并后：\", kb_all)",
+  "testCases": [
+    {
+      "id": "tc-str-len",
+      "title": "__str__ 与 __len__ 返回正确格式和文档数",
+      "assertCode": "kb = _user_ns['kb_pay']\nassert str(kb) == '知识库【支付排障库】(含 2 篇文档)', f'str(kb_pay) 实际为 {str(kb)}'\nassert len(kb) == 2, f'len(kb_pay) 期望 2，实际为 {len(kb)}'",
+      "failHint": "检查 __str__ 格式与 __len__ 返回值 len(self.docs)。"
+    },
+    {
+      "id": "tc-add",
+      "title": "kb_pay + kb_promo 合并得到 3 篇文档的新知识库",
+      "assertCode": "kb_all = _user_ns['kb_all']\nassert kb_all is not None, 'kb_all 不能为 None'\nassert len(kb_all) == 3, f'合并后文档数期望 3，实际为 {len(kb_all)}'\nassert kb_all.name == '支付排障库&营销排障库', f'合并名称异常：{kb_all.name}'",
+      "failHint": "在 __add__ 中返回新的 KnowledgeBase 实例并拼接 name 与 docs。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "魔法方法插座",
+    "equipmentDesc": "让自定义对象自然融入 Python 原生语法！"
+  }
+}

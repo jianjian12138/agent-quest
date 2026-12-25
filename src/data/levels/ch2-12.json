@@ -1,0 +1,69 @@
+{
+  "id": "ch2-12",
+  "chapterId": "continent-2",
+  "order": 28,
+  "track": "side",
+  "title": "【21】上下文管理器：@contextmanager 事务管家",
+  "subtitle": "用 with 语句与 yield 保证无论正常还是报错都自动回滚并关连接",
+  "knowledgeTags": [
+    "with 进门与出门生命周期",
+    "@contextmanager + yield",
+    "try/except/finally 安全兜底"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "上次自动化测试跑到一半报错退出，忘了关数据库连接，直接把测试库连接池打满了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用 `@contextmanager` 配 `yield` 造个事务管家：`yield` 上面管开门，下面 `finally` 管锁门，炸了也 100% 自动收尾！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "在 `@contextmanager` 装饰的生成器函数里，`yield` 之前是进入 `with` 块时的准备逻辑；`try...except...finally` 包住 `yield` 能保证即使 `with` 块内抛错，出门清理动作依然 100% 执行。",
+    "analogy": "就像智能会议室门禁：刷卡进门自动开灯（`__enter__`），不管开会顺利还是中途吵架跑路，出门必自动关灯锁门（`finally`）！",
+    "exampleCode": "from contextlib import contextmanager\n\n@contextmanager\ndef guard(name):\n    print(\"进门\", name)\n    try:\n        yield {\"db\": name}\n    finally:\n        print(\"出门\", name)",
+    "exampleExplanation": "在 `with guard(\"test\") as s:` 中，`s` 拿到的就是 `yield` 出来的字典。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 12 关（支线）：编写数据库事务上下文管家\nfrom contextlib import contextmanager\n\nevents = []\n\n@contextmanager\ndef db_transaction_guard(db_name: str):\n    events.append(f\"open:{db_name}\")\n    session = {\"db\": db_name, \"rows\": 0}\n    try:\n        # TODO 1：把 session yield 出去，并在正常结束时记录 f\"commit:{db_name}\"\n        pass\n    except Exception:\n        # TODO 2：异常时记录 f\"rollback:{db_name}\"\n        pass\n    finally:\n        # TODO 3：无论是否报错，出门记录 f\"close:{db_name}\"\n        pass\n\nwith db_transaction_guard(\"order_db\") as s:\n    s[\"rows\"] += 2\n\nwith db_transaction_guard(\"pay_db\") as s:\n    s[\"rows\"] += 1\n    raise RuntimeError(\"模拟中断\")\n\nprint(\"生命周期轨迹：\", events)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`try` 中先 `yield session` 再 `events.append(f\"commit:{db_name}\")`；`except` 中 append `rollback`；`finally` 中 append `close`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "try:\n    yield session\n    events.append(f\"commit:{db_name}\")\nexcept Exception:\n    events.append(f\"rollback:{db_name}\")\nfinally:\n    events.append(f\"close:{db_name}\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from contextlib import contextmanager\n\nevents = []\n\n@contextmanager\ndef db_transaction_guard(db_name: str):\n    events.append(f\"open:{db_name}\")\n    session = {\"db\": db_name, \"rows\": 0}\n    try:\n        yield session\n        events.append(f\"commit:{db_name}\")\n    except Exception:\n        events.append(f\"rollback:{db_name}\")\n    finally:\n        events.append(f\"close:{db_name}\")\n\nwith db_transaction_guard(\"order_db\") as s:\n    s[\"rows\"] += 2\n\nwith db_transaction_guard(\"pay_db\") as s:\n    s[\"rows\"] += 1\n    raise RuntimeError(\"模拟中断\")\n\nprint(\"生命周期轨迹：\", events)"
+    }
+  ],
+  "solutionCode": "from contextlib import contextmanager\n\nevents = []\n\n@contextmanager\ndef db_transaction_guard(db_name: str):\n    events.append(f\"open:{db_name}\")\n    session = {\"db\": db_name, \"rows\": 0}\n    try:\n        yield session\n        events.append(f\"commit:{db_name}\")\n    except Exception:\n        events.append(f\"rollback:{db_name}\")\n    finally:\n        events.append(f\"close:{db_name}\")\n\nwith db_transaction_guard(\"order_db\") as s:\n    s[\"rows\"] += 2\n\nwith db_transaction_guard(\"pay_db\") as s:\n    s[\"rows\"] += 1\n    raise RuntimeError(\"模拟中断\")\n\nprint(\"生命周期轨迹：\", events)",
+  "testCases": [
+    {
+      "id": "tc-commit-flow",
+      "title": "正常事务顺序为 open -> commit -> close",
+      "assertCode": "ev = _user_ns['events']\nassert ev[:3] == ['open:order_db', 'commit:order_db', 'close:order_db'], f'实际轨迹：{ev}'",
+      "failHint": "在 yield session 后记录 commit，在 finally 中记录 close。"
+    },
+    {
+      "id": "tc-rollback-flow",
+      "title": "异常事务自动触发 open -> rollback -> close",
+      "assertCode": "ev = _user_ns['events']\nassert ev[3:] == ['open:pay_db', 'rollback:pay_db', 'close:pay_db'], f'实际轨迹：{ev}'",
+      "failHint": "在 except Exception 中记录 rollback，确保 finally 中记录 close。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "自动关门管家",
+    "equipmentDesc": "再也不用担心报错后忘记关闭连接或释放资源！"
+  }
+}

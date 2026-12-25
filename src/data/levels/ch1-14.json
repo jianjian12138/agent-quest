@@ -1,0 +1,142 @@
+{
+  "id": "ch1-14",
+  "chapterId": "chapter-14",
+  "order": 14,
+  "track": "main",
+  "title": "【09】模块：import / from...import 与标准库速览",
+  "subtitle": "善用 Python 自带工具箱 math / random / datetime，并锁上 __main__ 安全门",
+  "knowledgeTags": [
+    "import vs from...import",
+    "as 模块起别名语法",
+    "if __name__ == \"__main__\": 保护锁"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "每次上线前还要手摇抓阄抽验收人太土了，Python 自带的标准库能直接搞定吗？"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "能！而且我还担心明天别的文件 import 我的函数时，测试 print 会自动乱跑！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用 `import math` 拎整箱、`from random import choice` 单拿剪刀、`import datetime as dt` 起别名，最后扣上 `if __name__ == \"__main__\":` 安全锁！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`import 模块` 导入整箱工具（用 `模块.函数` 调用）；`from 模块 import 函数` 按需单拿；`as` 可起简短别名；`if __name__ == \"__main__\":` 确保自测代码只在直接运行时执行。",
+    "analogy": "`import math` 是把整个医药箱拎进屋，拿东西得喊 `math.ceil()`；`from random import choice` 是只把剪刀放桌上直接喊 `choice()`。而 `if __name__ == \"__main__\":` 相当于门牌：“今天我是主角才自测，被别人借用时保持安静！”",
+    "exampleCode": "import math\nfrom random import choice\nimport datetime as dt\n\ndef pick_lucky_tester(names: list) -> str:\n    winner = choice(names)\n    return f\"📅 {dt.date.today()} 抽中验收人：【{winner}】(预计耗时 {math.ceil(1.2)} 小时)\"\n\nif __name__ == \"__main__\":\n    print(pick_lucky_tester([\"陈大锤\", \"林小满\", \"张工\"]))",
+    "exampleExplanation": "`math.ceil(1.2)` 会向上取整得到 `2`；`dt.date.today()` 返回今天的日期。"
+  },
+  "starterCode": "# 🎯 第 14 关任务：导入标准库并编写带 __main__ 保护锁的随机抽人工具\n# TODO 1：整箱导入 math，从 random 单拿 choice，并把 datetime 起别名为 dt\nimport math\n\n\ndef pick_lucky_tester(names: list) -> str:\n    \"\"\"从测试名单中随机抽一位幸运儿负责今日上线验收\"\"\"\n    # TODO 2：用 choice(names) 抽人，用 dt.date.today() 取日期，用 math.ceil(1.2) 向上取整\n    return \"\"\n\n# TODO 3：加上 if __name__ == \"__main__\": 保护锁并调用打印\nif __name__ == \"__main__\":\n    print(pick_lucky_tester([\"陈大锤\", \"林小满\", \"张工\"]))\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "顶部补两行：`from random import choice` 和 `import datetime as dt`；函数里用 `winner = choice(names)` 后返回包含日期、`winner` 和 `math.ceil(1.2)` 的字符串。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "import math\nfrom random import choice\nimport datetime as dt\n\ndef pick_lucky_tester(names: list) -> str:\n    winner = choice(names)\n    return f\"📅 {dt.date.today()} 抽中验收人：【{winner}】(预计耗时 {math.ceil(1.2)} 小时)\""
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import math\nfrom random import choice\nimport datetime as dt\n\ndef pick_lucky_tester(names: list) -> str:\n    winner = choice(names)\n    return f\"📅 {dt.date.today()} 抽中验收人：【{winner}】(预计耗时 {math.ceil(1.2)} 小时)\"\n\nif __name__ == \"__main__\":\n    print(pick_lucky_tester([\"陈大锤\", \"林小满\", \"张工\"]))"
+    }
+  ],
+  "solutionCode": "import math\nfrom random import choice\nimport datetime as dt\n\ndef pick_lucky_tester(names: list) -> str:\n    winner = choice(names)\n    return f\"📅 {dt.date.today()} 抽中验收人：【{winner}】(预计耗时 {math.ceil(1.2)} 小时)\"\n\nif __name__ == \"__main__\":\n    print(pick_lucky_tester([\"陈大锤\", \"林小满\", \"张工\"]))",
+  "testCases": [
+    {
+      "id": "tc-imports",
+      "title": "正确导入了 math、choice 与别名 dt",
+      "assertCode": "assert 'math' in _user_ns and 'choice' in _user_ns and 'dt' in _user_ns, '请确认写了 import math、from random import choice、import datetime as dt'",
+      "failHint": "检查顶部 3 条 import 语句的写法和别名 dt。"
+    },
+    {
+      "id": "tc-pick-output",
+      "title": "pick_lucky_tester 返回含日期、中奖人与向上取整小时数 2",
+      "assertCode": "_msg = _user_ns['pick_lucky_tester'](['唯一测试员'])\nassert '唯一测试员' in _msg and '2 小时' in _msg, f'返回值不符合预期：{_msg}'\nassert '抽中验收人' in _captured_stdout, '请确认在 if __name__ == \"__main__\": 下调用了 print()'",
+      "failHint": "使用 math.ceil(1.2) 得到 2，并在 __main__ 保护块里打印结果。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "标准工具箱",
+    "equipmentDesc": "阿智学会了随时借用 Python 官方标准库，拒绝重复造轮子！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "方式一：直接 import 整个内置 math 数学工具箱。"
+    },
+    {
+      "line": 2,
+      "plain": "方式二：只从 random 里精准请出 choice 这一个抽签函数。"
+    },
+    {
+      "line": 3,
+      "plain": "方式三：用 as 给 datetime 起个顺手的小名 dt。"
+    },
+    {
+      "line": 5,
+      "plain": "定义随机抽取验收人的函数。"
+    },
+    {
+      "line": 6,
+      "plain": "调用 choice() 从名单里公平抽一个幸运儿。"
+    },
+    {
+      "line": 7,
+      "plain": "组合今天日期和 math.ceil(1.2) 向上取整（2 小时）拼出公告。"
+    },
+    {
+      "line": 9,
+      "plain": "行业规范入口：只有直接运行本文件时才跑下面测试代码。"
+    },
+    {
+      "line": 10,
+      "plain": "调用抽签函数并打印验收人。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "导入整个 math 标准库。"
+    },
+    {
+      "line": 2,
+      "plain": "从 random 中单独导入 choice。"
+    },
+    {
+      "line": 3,
+      "plain": "给 datetime 起别名为 dt，写起来更短。"
+    },
+    {
+      "line": 5,
+      "plain": "封装抽取验收人逻辑的函数。"
+    },
+    {
+      "line": 6,
+      "plain": "随机选中一位验收人。"
+    },
+    {
+      "line": 7,
+      "plain": "拼出包含日期、人名与向上取整工时的文案。"
+    },
+    {
+      "line": 9,
+      "plain": "标准的 Python 主入口保护判断。"
+    },
+    {
+      "line": 10,
+      "plain": "直接运行时执行并打印结果。"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "ch1-04",
+  "chapterId": "chapter-04",
+  "order": 4,
+  "track": "main",
+  "title": "【实战 1】记账本 v0：类型转换与小数格式化",
+  "subtitle": "捉住“不报错的逻辑 Bug”，用 float() 与 :.2f 做出精准记账本",
+  "knowledgeTags": [
+    "input() 返回字符串特性",
+    "float() / int() 类型转换",
+    "逻辑 Bug 与 :.2f 格式化"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "救命！我把两笔报销金额 \"100\" 和 \"45.5\" 直接相加，系统没报一点错，结果算出 10045.5！"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "经典线上事故！input() 拿回来的永远是带引号的字符串，直接用 + 会变成首尾拼字！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "这种“不报错但账全错”的 Bug 最坑人！先用 float() 把引号扒掉变成真数字，再用 :.2f 补齐两位小数！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`input()` 接收到的用户输入永远是字符串 `str`；两个字符串直接用 `+` 会首尾拼接（如 `\"100\" + \"45.5\" == \"10045.5\"`）。算账前必须先用 `float()` 或 `int()` 转成真数字，再用 `{值:.2f}` 保留两位小数。",
+    "analogy": "`input()` 就像一台只会抄字的复读机，不管你按的是数字键 `100` 还是字母，它递过来的都是一张文字纸条。把两张纸条胶在一起只会变成长纸条 `\"10045.5\"`，必须先用 `float()` 这台“数字化扫描仪”变成真金额再相加！",
+    "exampleCode": "# 模拟 input() 拿到的字符串输入\nbill_1_str = \"100\"\nbill_2_str = \"45.5\"\n\n# 错误示范（不报错的逻辑 Bug）\nwrong_sum = bill_1_str + bill_2_str\nprint(\"❌ 未转换类型：\", wrong_sum)  # -> 10045.5\n\n# 正确做法：先 float() 转换，再用 :.2f 格式化\nright_sum = float(bill_1_str) + float(bill_2_str)\nprint(f\"✅ 记账本 v0 正确总计：¥{right_sum:.2f}\")  # -> ¥145.50",
+    "exampleExplanation": "`.2f` 的意思是“小数点后强制保留 2 位”，`145.5` 会被优雅地显示为 `145.50`。"
+  },
+  "starterCode": "# 🎯 第 4 关任务：修复记账本 v0 的“字符串拼接”错账 Bug\nbill_1_str = \"100\"\nbill_2_str = \"45.5\"\n\n# TODO 1：先演示未转换时的错账（直接相加字符串）\nwrong_sum = bill_1_str + bill_2_str\nprint(\"❌ 未转换类型直接相加的错账：\", wrong_sum)\n\n# TODO 2：用 float() 把两个字符串转成小数后相加，存进 right_sum\nright_sum = 0.0\n\n# TODO 3：用 f-string 和 :.2f 打印正确总计：\n# f\"✅ 记账本 v0 正确总计：¥{right_sum:.2f}\"\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "把 `right_sum = 0.0` 改为 `float(bill_1_str) + float(bill_2_str)`，然后在最后用 `print(f\"✅ 记账本 v0 正确总计：¥{right_sum:.2f}\")` 打印结果。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "right_sum = float(第一笔字符串) + float(第二笔字符串)\nprint(f\"✅ 记账本 v0 正确总计：¥{right_sum:.2f}\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "bill_1_str = \"100\"\nbill_2_str = \"45.5\"\n\nwrong_sum = bill_1_str + bill_2_str\nprint(\"❌ 未转换类型直接相加的错账：\", wrong_sum)\n\nright_sum = float(bill_1_str) + float(bill_2_str)\nprint(f\"✅ 记账本 v0 正确总计：¥{right_sum:.2f}\")"
+    }
+  ],
+  "solutionCode": "bill_1_str = \"100\"\nbill_2_str = \"45.5\"\n\nwrong_sum = bill_1_str + bill_2_str\nprint(\"❌ 未转换类型直接相加的错账：\", wrong_sum)\n\nright_sum = float(bill_1_str) + float(bill_2_str)\nprint(f\"✅ 记账本 v0 正确总计：¥{right_sum:.2f}\")",
+  "testCases": [
+    {
+      "id": "tc-wrong-sum",
+      "title": "保留了错账对比变量 wrong_sum == \"10045.5\"",
+      "assertCode": "assert _user_ns.get('wrong_sum') == '10045.5', '请保留 wrong_sum = bill_1_str + bill_2_str 用于对比逻辑 Bug'",
+      "failHint": "不要删除 wrong_sum 那一行哦！"
+    },
+    {
+      "id": "tc-right-sum",
+      "title": "right_sum 正确计算为浮点数 145.5",
+      "assertCode": "assert isinstance(_user_ns.get('right_sum'), float), 'right_sum 需要是 float 小数类型'\nassert abs(_user_ns.get('right_sum') - 145.5) < 1e-6, f'期望 right_sum 为 145.5，实际为 {_user_ns.get(\"right_sum\")}'",
+      "failHint": "使用 float(bill_1_str) + float(bill_2_str) 计算总金额。"
+    },
+    {
+      "id": "tc-formatted-output",
+      "title": "屏幕按两位小数格式输出「¥145.50」",
+      "assertCode": "assert '¥145.50' in _captured_stdout, '输出中没有找到格式化后的 ¥145.50，请使用 :.2f'",
+      "failHint": "在 f-string 的花括号里加上 :.2f，写成 {right_sum:.2f}。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "防错计算器",
+    "equipmentDesc": "阿智已具备识别“字符串拼数字”逻辑 Bug 的火眼金睛！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "网页/表单读进来的数字，默认常常是字符串模样。"
+    },
+    {
+      "line": 2,
+      "plain": "注意引号！这里的 \"100\" 是文字，不是数字 100。"
+    },
+    {
+      "line": 3,
+      "plain": "这里的 \"45.5\" 也是文字，直接相加会出事。"
+    },
+    {
+      "line": 5,
+      "plain": "反面教材：下面这行不报错，但账肯定算错了！"
+    },
+    {
+      "line": 6,
+      "plain": "文字 + 文字只会头尾拼成 \"10045.5\"，这就是典型的逻辑 Bug。"
+    },
+    {
+      "line": 7,
+      "plain": "把错账打印出来，提醒自己千万别直接加字符串。"
+    },
+    {
+      "line": 9,
+      "plain": "正解：先用 float() 把文字变成小数，再做加法。"
+    },
+    {
+      "line": 10,
+      "plain": "左右都转成 float 后相加，才得到正确的 145.5。"
+    },
+    {
+      "line": 11,
+      "plain": ":.2f 表示强制保留两位小数，¥145.50 才是财务规范格式。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "模拟第一笔输入：字符串格式的 \"100\"。"
+    },
+    {
+      "line": 2,
+      "plain": "模拟第二笔输入：字符串格式的 \"45.5\"。"
+    },
+    {
+      "line": 4,
+      "plain": "故意演示不做转换直接相加，得到拼接结果 \"10045.5\"。"
+    },
+    {
+      "line": 5,
+      "plain": "打印错账结果，方便对比看清类型陷阱。"
+    },
+    {
+      "line": 7,
+      "plain": "用 float() 把两笔文本金额转成真正的小数后再求和。"
+    },
+    {
+      "line": 8,
+      "plain": "用 f-string 的 :.2f 把金额格式化成标准的两位小数。"
+    }
+  ]
+}

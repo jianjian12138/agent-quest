@@ -1,0 +1,196 @@
+{
+  "id": "ch1-15",
+  "chapterId": "chapter-15",
+  "order": 15,
+  "track": "main",
+  "title": "【实战 5】文件、csv 与 json：把账本永久存盘",
+  "subtitle": "告别关闭即失忆，用 utf-8 读写 CSV 表格与 JSON 结构化文件",
+  "knowledgeTags": [
+    "with open() 与 utf-8 编码",
+    "csv.DictWriter 读写表格",
+    "json.dump / load 中文存盘"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "辛辛苦苦跑出来的 Agent 评测账本，关掉页面全没了！我要把它存成 Excel 能开的 CSV 和保留中文的 JSON！"
+    },
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "我上次导出的 JSON 里面中文全变成了 `\\u4e2d` 火星文，根本没法给老板看！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "记住两条保命铁律：打开文件必加 `encoding=\"utf-8\"`，写 JSON 必加 `ensure_ascii=False`！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`with open(..., encoding=\"utf-8\")` 会在用完后自动安全关文件且防中文乱码；平铺表格存 `.csv`（用 `csv.DictWriter`），嵌套结构存 `.json`（加 `ensure_ascii=False`）。",
+    "analogy": "`.csv` 就像工整的 Excel 表格，适合一维清单；`.json` 像俄罗斯套娃收纳箱，再深层的 Agent 对话和工具调用都能原样打包存盘。",
+    "exampleCode": "import csv, json\neval_data = [\n    {\"id\": \"EVAL-01\", \"query\": \"查订单ORD101\", \"score\": 5},\n    {\"id\": \"EVAL-02\", \"query\": \"重置生产环境\", \"score\": 5}\n]\nwith open(\"eval_data.csv\", mode=\"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"id\", \"query\", \"score\"])\n    writer.writeheader()\n    writer.writerows(eval_data)\nwith open(\"eval_data.json\", mode=\"w\", encoding=\"utf-8\") as f:\n    json.dump(eval_data, f, ensure_ascii=False, indent=2)\nwith open(\"eval_data.json\", mode=\"r\", encoding=\"utf-8\") as f:\n    loaded_list = json.load(f)",
+    "exampleExplanation": "在浏览器 Pyodide 沙箱中，`open()` 会安全地读写浏览器内存虚拟文件系统，完全不用担心弄乱你电脑上的硬盘。"
+  },
+  "starterCode": "# 🎯 第 15 关任务：把评测账本存为 CSV 与中文 JSON，再读回内存验证\nimport csv\nimport json\n\neval_data = [\n    {\"id\": \"EVAL-01\", \"query\": \"查订单ORD101\", \"score\": 5},\n    {\"id\": \"EVAL-02\", \"query\": \"重置生产环境\", \"score\": 5}\n]\n\n# TODO 1：写入 eval_data.csv（含表头 id, query, score）\nwith open(\"eval_data.csv\", mode=\"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"id\", \"query\", \"score\"])\n    # 在下方调用 writeheader() 与 writerows(eval_data)\n    pass\n\n# TODO 2：写入 eval_data.json（注意 ensure_ascii=False, indent=2）\n\n# TODO 3：再把 eval_data.json 读回 loaded_list 变量\nloaded_list = []\n\nif loaded_list:\n    print(\"✅ 成功读回 JSON 第 1 条：\", loaded_list[0])\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "CSV 部分调用 `writer.writeheader()` 与 `writer.writerows(eval_data)`；JSON 部分先 `json.dump(eval_data, f, ensure_ascii=False, indent=2)`，再用 `mode=\"r\"` 配合 `json.load(f)` 赋值给 `loaded_list`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "with open(\"eval_data.json\", mode=\"w\", encoding=\"utf-8\") as f:\n    json.dump(eval_data, f, ensure_ascii=False, indent=2)\n\nwith open(\"eval_data.json\", mode=\"r\", encoding=\"utf-8\") as f:\n    loaded_list = json.load(f)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import csv\nimport json\n\neval_data = [\n    {\"id\": \"EVAL-01\", \"query\": \"查订单ORD101\", \"score\": 5},\n    {\"id\": \"EVAL-02\", \"query\": \"重置生产环境\", \"score\": 5}\n]\n\nwith open(\"eval_data.csv\", mode=\"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"id\", \"query\", \"score\"])\n    writer.writeheader()\n    writer.writerows(eval_data)\n\nwith open(\"eval_data.json\", mode=\"w\", encoding=\"utf-8\") as f:\n    json.dump(eval_data, f, ensure_ascii=False, indent=2)\n\nwith open(\"eval_data.json\", mode=\"r\", encoding=\"utf-8\") as f:\n    loaded_list = json.load(f)\n\nprint(\"✅ 成功读回 JSON 第 1 条：\", loaded_list[0])"
+    }
+  ],
+  "solutionCode": "import csv\nimport json\n\neval_data = [\n    {\"id\": \"EVAL-01\", \"query\": \"查订单ORD101\", \"score\": 5},\n    {\"id\": \"EVAL-02\", \"query\": \"重置生产环境\", \"score\": 5}\n]\n\nwith open(\"eval_data.csv\", mode=\"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"id\", \"query\", \"score\"])\n    writer.writeheader()\n    writer.writerows(eval_data)\n\nwith open(\"eval_data.json\", mode=\"w\", encoding=\"utf-8\") as f:\n    json.dump(eval_data, f, ensure_ascii=False, indent=2)\n\nwith open(\"eval_data.json\", mode=\"r\", encoding=\"utf-8\") as f:\n    loaded_list = json.load(f)\n\nprint(\"✅ 成功读回 JSON 第 1 条：\", loaded_list[0])",
+  "testCases": [
+    {
+      "id": "tc-csv-saved",
+      "title": "成功生成含表头与两行数据的 eval_data.csv",
+      "assertCode": "with open('eval_data.csv', encoding='utf-8') as _f:\n    _txt = _f.read()\nassert 'id,query,score' in _txt and 'EVAL-01' in _txt and 'EVAL-02' in _txt, 'eval_data.csv 缺少表头或评测记录'",
+      "failHint": "记得同时调用 writer.writeheader() 和 writer.writerows(eval_data)。"
+    },
+    {
+      "id": "tc-json-chinese",
+      "title": "eval_data.json 保留可读中文（未使用 \\u 转义）",
+      "assertCode": "with open('eval_data.json', encoding='utf-8') as _f:\n    _raw = _f.read()\nassert '查订单ORD101' in _raw and '\\\\u' not in _raw, '写入 JSON 时请务必加上 ensure_ascii=False'",
+      "failHint": "json.dump() 必须传入 ensure_ascii=False 防止中文变成 \\u 乱码。"
+    },
+    {
+      "id": "tc-json-reloaded",
+      "title": "loaded_list 成功从 JSON 文件读回内存",
+      "assertCode": "assert isinstance(_user_ns.get('loaded_list'), list) and len(_user_ns['loaded_list']) == 2, 'loaded_list 应包含读回的 2 条记录'\nassert _user_ns['loaded_list'][0]['id'] == 'EVAL-01', '第 1 条记录 id 应为 EVAL-01'",
+      "failHint": "用 mode=\"r\" 重新打开 eval_data.json，并调用 loaded_list = json.load(f)。"
+    }
+  ],
+  "reward": {
+    "xp": 110,
+    "equipmentName": "硬盘存档盘",
+    "equipmentDesc": "阿智已能永久存取 CSV 表格和中文 JSON 评测账本！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "一次导入处理表格的 csv 和处理结构化数据的 json。"
+    },
+    {
+      "line": 2,
+      "plain": "准备要永久存盘的评测集列表。"
+    },
+    {
+      "line": 3,
+      "plain": "第 1 条评测用例。"
+    },
+    {
+      "line": 4,
+      "plain": "第 2 条评测用例。"
+    },
+    {
+      "line": 5,
+      "plain": "列表结束。"
+    },
+    {
+      "line": 6,
+      "plain": "用 with open 安全新建 CSV 文件，UTF-8 防中文乱码。"
+    },
+    {
+      "line": 7,
+      "plain": "创建按字典表头写入的 DictWriter。"
+    },
+    {
+      "line": 8,
+      "plain": "先写入第一行列名表头。"
+    },
+    {
+      "line": 9,
+      "plain": "一口气把所有行数据写进 CSV。"
+    },
+    {
+      "line": 10,
+      "plain": "再安全打开一个 JSON 文件准备写入。"
+    },
+    {
+      "line": 11,
+      "plain": "ensure_ascii=False 保证中文不变成 \\uXXXX 乱码，indent=2 缩进美观。"
+    },
+    {
+      "line": 12,
+      "plain": "用读模式 r 重新打开刚才存好的 JSON。"
+    },
+    {
+      "line": 13,
+      "plain": "json.load() 把文件里的内容完整还原回 Python 列表！"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "导入内置 csv 模块。"
+    },
+    {
+      "line": 2,
+      "plain": "导入内置 json 模块。"
+    },
+    {
+      "line": 4,
+      "plain": "定义待持久化的 2 条评测用例。"
+    },
+    {
+      "line": 5,
+      "plain": "第 1 条：正常查订单。"
+    },
+    {
+      "line": 6,
+      "plain": "第 2 条：高危重置生产环境。"
+    },
+    {
+      "line": 7,
+      "plain": "结束评测集定义。"
+    },
+    {
+      "line": 9,
+      "plain": "with 管家模式打开 CSV 文件（退出自动关闭不丢数据）。"
+    },
+    {
+      "line": 10,
+      "plain": "指定 CSV 列名并创建 DictWriter。"
+    },
+    {
+      "line": 11,
+      "plain": "写入表头行。"
+    },
+    {
+      "line": 12,
+      "plain": "批量写入全部评测行。"
+    },
+    {
+      "line": 14,
+      "plain": "with 模式打开 JSON 文件准备写入。"
+    },
+    {
+      "line": 15,
+      "plain": "把列表以带缩进的 UTF-8 中文 JSON 存盘。"
+    },
+    {
+      "line": 17,
+      "plain": "重新以只读模式打开 JSON 文件验证存盘成功。"
+    },
+    {
+      "line": 18,
+      "plain": "把 JSON 读回成 Python 列表 loaded_list。"
+    },
+    {
+      "line": 20,
+      "plain": "打印读回的第 1 条记录，验收读写闭环。"
+    }
+  ]
+}

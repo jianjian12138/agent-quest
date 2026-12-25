@@ -1,0 +1,182 @@
+{
+  "id": "ch1-13",
+  "chapterId": "chapter-13",
+  "order": 13,
+  "track": "side",
+  "title": "【实战 4】同一个记账本写三遍：函数式 vs 类",
+  "subtitle": "对比函数式 add_bill_fn 与面向对象 LedgerBook，学会何时用函数何时用类",
+  "knowledgeTags": [
+    "过程式脚本适用场景",
+    "函数式模块化写法",
+    "面向对象类与架构选型"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "学了函数又学了类，我现在写工具时老纠结：到底该写普通 def 函数，还是包成 class 类？"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "如果同时开「私房钱账本」和「部门团建账本」，用类是不是更不容易混账？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "通透！只需要一份数据/无状态工具 100% 选函数；要同时开好几个独立状态实例时才请出 class！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "写单次小实验用过程式脚本；写无状态工具函数（进一个参、出一个结果）首选 `def` 函数；需要同时维护多个互不干扰的独立状态实例时，才使用 `class` 类。",
+    "analogy": "函数式像公共洗衣房，拿衣服（列表）进去洗完拿回来；面向对象像给每人发一台专属洗衣机（实例），小满的私房钱和部门公账各洗各的，绝不串色！",
+    "exampleCode": "def add_bill_fn(ledger_list: list, amount: float) -> float:\n    ledger_list.append(amount)\n    return sum(ledger_list)\n\nclass LedgerBook:\n    def __init__(self, book_name: str):\n        self.book_name = book_name\n        self.records = []\n    def add_and_sum(self, amount: float) -> float:\n        self.records.append(amount)\n        return sum(self.records)",
+    "exampleExplanation": "通过实例化两个独立的 `LedgerBook`，`personal_book` 与 `company_book` 各自维护自己的 `self.records`。"
+  },
+  "starterCode": "# 🎯 第 13 关（支线）任务：同时用函数式和面向对象实现记账本\n# 写法 A（函数式）\ndef add_bill_fn(ledger_list: list, amount: float) -> float:\n    ledger_list.append(amount)\n    return sum(ledger_list)\n\nmy_bills = []\nprint(\"函数式记账总额：\", add_bill_fn(my_bills, 60.0))\n\n# 写法 B（面向对象类）\nclass LedgerBook:\n    def __init__(self, book_name: str):\n        self.book_name = book_name\n        self.records = []\n\n    def add_and_sum(self, amount: float) -> float:\n        # TODO 1：把 amount 追加进 self.records，并返回 sum(self.records)\n        return 0.0\n\n# TODO 2：创建两个互不干扰的账本实例\npersonal_book = LedgerBook(\"小满私房钱账本\")\ncompany_book = LedgerBook(\"部门团建公账本\")\nprint(personal_book.book_name, \"->\", personal_book.add_and_sum(100.0))\nprint(company_book.book_name,  \"->\", company_book.add_and_sum(500.0))\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "只需补全 `LedgerBook.add_and_sum` 方法里的两行代码：`self.records.append(amount)` 和 `return sum(self.records)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "def add_and_sum(self, amount: float) -> float:\n    self.records.append(amount)\n    return sum(self.records)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def add_bill_fn(ledger_list: list, amount: float) -> float:\n    ledger_list.append(amount)\n    return sum(ledger_list)\n\nmy_bills = []\nprint(\"函数式记账总额：\", add_bill_fn(my_bills, 60.0))\n\nclass LedgerBook:\n    def __init__(self, book_name: str):\n        self.book_name = book_name\n        self.records = []\n\n    def add_and_sum(self, amount: float) -> float:\n        self.records.append(amount)\n        return sum(self.records)\n\npersonal_book = LedgerBook(\"小满私房钱账本\")\ncompany_book = LedgerBook(\"部门团建公账本\")\nprint(personal_book.book_name, \"->\", personal_book.add_and_sum(100.0))\nprint(company_book.book_name,  \"->\", company_book.add_and_sum(500.0))"
+    }
+  ],
+  "solutionCode": "def add_bill_fn(ledger_list: list, amount: float) -> float:\n    ledger_list.append(amount)\n    return sum(ledger_list)\n\nmy_bills = []\nprint(\"函数式记账总额：\", add_bill_fn(my_bills, 60.0))\n\nclass LedgerBook:\n    def __init__(self, book_name: str):\n        self.book_name = book_name\n        self.records = []\n\n    def add_and_sum(self, amount: float) -> float:\n        self.records.append(amount)\n        return sum(self.records)\n\npersonal_book = LedgerBook(\"小满私房钱账本\")\ncompany_book = LedgerBook(\"部门团建公账本\")\nprint(personal_book.book_name, \"->\", personal_book.add_and_sum(100.0))\nprint(company_book.book_name,  \"->\", company_book.add_and_sum(500.0))",
+  "testCases": [
+    {
+      "id": "tc-fn-ledger",
+      "title": "函数式 add_bill_fn 正常累加并返回总额",
+      "assertCode": "_tmp = []\nassert _user_ns['add_bill_fn'](_tmp, 25.5) == 25.5\nassert _user_ns['add_bill_fn'](_tmp, 14.5) == 40.0",
+      "failHint": "保留 add_bill_fn 的 append 与 return sum 逻辑。"
+    },
+    {
+      "id": "tc-class-isolation",
+      "title": "两个 LedgerBook 实例账目完全独立（100.0 与 500.0）",
+      "assertCode": "assert sum(_user_ns['personal_book'].records) == 100.0, 'personal_book 总额应为 100.0'\nassert sum(_user_ns['company_book'].records) == 500.0, 'company_book 总额应为 500.0'\nassert _user_ns['personal_book'].add_and_sum(50.0) == 150.0, '继续记账后 personal_book 应为 150.0'\nassert sum(_user_ns['company_book'].records) == 500.0, 'company_book 不应被 personal_book 污染'",
+      "failHint": "确保在 add_and_sum 里操作的是 self.records 而不是全局变量。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "架构选型罗盘",
+    "equipmentDesc": "阿智已能清晰判断什么时候写简单函数，什么时候上面向对象类！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "函数式写法：每次记账都得手动把外部列表传进来。"
+    },
+    {
+      "line": 2,
+      "plain": "往传进来的列表末尾追加一笔金额。"
+    },
+    {
+      "line": 3,
+      "plain": "用内置 sum() 一秒算出列表总额并返回。"
+    },
+    {
+      "line": 5,
+      "plain": "面向对象写法：把数据和操作打包进 LedgerBook 账本类。"
+    },
+    {
+      "line": 6,
+      "plain": "创建账本时给它起个名字。"
+    },
+    {
+      "line": 7,
+      "plain": "记住这本账本的名字。"
+    },
+    {
+      "line": 8,
+      "plain": "每本账本自带一叠独立的空白账页。"
+    },
+    {
+      "line": 9,
+      "plain": "把“记一笔并求和”变成账本自己会干的技能。"
+    },
+    {
+      "line": 10,
+      "plain": "记进当前这本账本自己的 records。"
+    },
+    {
+      "line": 11,
+      "plain": "返回当前账本的总额，多本账本之间绝对不会记混！"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "函数式版本：数据和方法是分开的。"
+    },
+    {
+      "line": 2,
+      "plain": "往外部列表追加金额。"
+    },
+    {
+      "line": 3,
+      "plain": "求并返回总和。"
+    },
+    {
+      "line": 5,
+      "plain": "先建一个外部列表。"
+    },
+    {
+      "line": 6,
+      "plain": "调用函数式记账并打印总额。"
+    },
+    {
+      "line": 8,
+      "plain": "面向对象版本：数据和方法封在一个类里。"
+    },
+    {
+      "line": 9,
+      "plain": "初始化方法接收账本名称。"
+    },
+    {
+      "line": 10,
+      "plain": "保存账本名称。"
+    },
+    {
+      "line": 11,
+      "plain": "初始化本账本专属的记录列表。"
+    },
+    {
+      "line": 13,
+      "plain": "定义成员方法 add_and_sum。"
+    },
+    {
+      "line": 14,
+      "plain": "追加新金额到自己账本。"
+    },
+    {
+      "line": 15,
+      "plain": "计算并返回本账本累计金额。"
+    },
+    {
+      "line": 17,
+      "plain": "创建个人私房钱账本实例。"
+    },
+    {
+      "line": 18,
+      "plain": "创建部门团建公账本实例，两本互不干扰。"
+    },
+    {
+      "line": 19,
+      "plain": "给私房钱记 100 并打印。"
+    },
+    {
+      "line": 20,
+      "plain": "给公账本记 500 并打印，清晰体会类的隔离优势。"
+    }
+  ]
+}

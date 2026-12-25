@@ -1,0 +1,69 @@
+{
+  "id": "ch4-11",
+  "chapterId": "continent-4",
+  "order": 52,
+  "track": "main",
+  "title": "【数据05】把脏数据洗干净：去空/去重/踢异常",
+  "subtitle": "实现数据清洗流水线：剔除 None 空值、按 id 去重并过滤负值异常",
+  "knowledgeTags": [
+    "空值缺失值过滤",
+    "seen 集合按主键去重",
+    "业务范围异常值拦截"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "这批用户数据里既有 `score=None` 的空记录，又有重复上报的 `id=1`，甚至还有一条 `score=-50` 的离谱脏数据！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "记住黄金法则：Garbage In, Garbage Out！先过一遍清洗流水线（去空 → 去重 → 踢越界），后面算出来的分析才靠谱！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "经典三步清洗法：① 跳过 `score is None` 的空值；② 跳过不在 `[0, 100]` 合法区间的异常值；③ 用 `seen = set()` 记录已见过的 `id`，跳过重复项。",
+    "analogy": "就像做饭前洗菜：烂叶子（空值）、小石子（异常值）、粘在一起的重复菜（重复 ID）全挑干净再下锅！",
+    "exampleCode": "seen = set()\nclean = []\nfor row in rows:\n    if row[\"score\"] is None or not (0 <= row[\"score\"] <= 100):\n        continue\n    if row[\"id\"] in seen:\n        continue\n    seen.add(row[\"id\"])\n    clean.append(row)",
+    "exampleExplanation": "用 `seen` 集合查重的时间复杂度是 `O(1)`，十万条数据也能瞬间去重。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 11 关（主线）：实现三步数据清洗流水线\nraw_rows = [\n    {\"id\": 1, \"score\": 90},\n    {\"id\": 2, \"score\": None},\n    {\"id\": 1, \"score\": 90},\n    {\"id\": 3, \"score\": -10},\n    {\"id\": 4, \"score\": 150},\n    {\"id\": 5, \"score\": 82},\n]\n\ndef clean_rows(rows: list[dict]) -> list[dict]:\n    seen = set()\n    cleaned = []\n    # TODO：跳过 score 为 None 或不在 [0, 100] 的行，并按 id 去重（保留首条）\n    return cleaned\n\nclean_data = clean_rows(raw_rows)\nprint(\"清洗后：\", clean_data)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "按顺序 `if score is None: continue`、`if not (0 <= score <= 100): continue`、`if rid in seen: continue`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "for r in rows:\n    s = r.get(\"score\")\n    if s is None or not (0 <= s <= 100):\n        continue\n    if r[\"id\"] in seen:\n        continue\n    seen.add(r[\"id\"])\n    cleaned.append(r)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "raw_rows = [\n    {\"id\": 1, \"score\": 90},\n    {\"id\": 2, \"score\": None},\n    {\"id\": 1, \"score\": 90},\n    {\"id\": 3, \"score\": -10},\n    {\"id\": 4, \"score\": 150},\n    {\"id\": 5, \"score\": 82},\n]\n\ndef clean_rows(rows: list[dict]) -> list[dict]:\n    seen = set()\n    cleaned = []\n    for r in rows:\n        s = r.get(\"score\")\n        if s is None or not (0 <= s <= 100):\n            continue\n        if r[\"id\"] in seen:\n            continue\n        seen.add(r[\"id\"])\n        cleaned.append(r)\n    return cleaned\n\nclean_data = clean_rows(raw_rows)\nprint(\"清洗后：\", clean_data)"
+    }
+  ],
+  "solutionCode": "raw_rows = [\n    {\"id\": 1, \"score\": 90},\n    {\"id\": 2, \"score\": None},\n    {\"id\": 1, \"score\": 90},\n    {\"id\": 3, \"score\": -10},\n    {\"id\": 4, \"score\": 150},\n    {\"id\": 5, \"score\": 82},\n]\n\ndef clean_rows(rows: list[dict]) -> list[dict]:\n    seen = set()\n    cleaned = []\n    for r in rows:\n        s = r.get(\"score\")\n        if s is None or not (0 <= s <= 100):\n            continue\n        if r[\"id\"] in seen:\n            continue\n        seen.add(r[\"id\"])\n        cleaned.append(r)\n    return cleaned\n\nclean_data = clean_rows(raw_rows)\nprint(\"清洗后：\", clean_data)",
+  "testCases": [
+    {
+      "id": "tc-clean-result",
+      "title": "精准保留有效不重复的 id=1 与 id=5 两条记录",
+      "assertCode": "assert _user_ns['clean_data'] == [{'id': 1, 'score': 90}, {'id': 5, 'score': 82}]",
+      "failHint": "依次过滤 None、越界值以及 seen 中已存在的 id。"
+    },
+    {
+      "id": "tc-clean-boundary",
+      "title": "边界合法值 score=0 与 score=100 不会被误删",
+      "assertCode": "res = _user_ns['clean_rows']([{'id': 10, 'score': 0}, {'id': 11, 'score': 100}])\nassert len(res) == 2",
+      "failHint": "确保区间判断使用 s is None 与 0 <= s <= 100。"
+    }
+  ],
+  "reward": {
+    "xp": 110,
+    "equipmentName": "数据净水滤芯",
+    "equipmentDesc": "脏数据进、金数据出，分析结果稳如老狗！"
+  }
+}

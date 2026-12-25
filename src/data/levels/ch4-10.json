@@ -1,0 +1,69 @@
+{
+  "id": "ch4-10",
+  "chapterId": "continent-4",
+  "order": 51,
+  "track": "treasure",
+  "title": "【数据04】平均数 vs 中位数与频次 Top N",
+  "subtitle": "用 statistics 与 collections.Counter 看穿“被平均”的真相",
+  "knowledgeTags": [
+    "mean 与 median 防极值",
+    "Counter 频次统计",
+    "most_common(N) 排行榜"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "哇，这组薪资里混了一个 CEO，平均值飙到了离谱的 21 万！老板还以为全员月入 20 万呢！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "遇到极端值必看**中位数 `statistics.median`**！想看最高频的词就用 `Counter.most_common()`！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`statistics.mean` 容易被极大值拉偏，`statistics.median`（排中间的那个数）更能反映普通人水平；`collections.Counter(items).most_common(2)` 直接返回频次前 2 名。",
+    "analogy": "马云走进一家小餐馆，餐馆里“平均身家”瞬间百亿，但“中位数身家”依然是你我普通人！",
+    "exampleCode": "import statistics\nfrom collections import Counter\nmed = statistics.median([10, 12, 11, 1000])\ntop = Counter([\"P0\", \"P1\", \"P0\"]).most_common(1)",
+    "exampleExplanation": "`most_common(k)` 返回 `[(元素, 次数), ...]` 元组列表。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 10 关（藏宝）：对比均值与中位数并统计最高频标签\nimport statistics\nfrom collections import Counter\n\nresponse_ms = [50, 55, 60, 52, 5000]\ntags = [\"timeout\", \"auth\", \"timeout\", \"timeout\", \"quota\", \"auth\"]\n\n# TODO：计算均值 avg_ms、中位数 med_ms，以及频次最高的 2 个标签 top2_tags\navg_ms = 0.0\nmed_ms = 0.0\ntop2_tags = []\n\nprint(f\"均值：{avg_ms} | 中位数：{med_ms} | Top2：{top2_tags}\")\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`statistics.mean(response_ms)`、`statistics.median(response_ms)` 和 `Counter(tags).most_common(2)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "avg_ms = statistics.mean(response_ms)\nmed_ms = statistics.median(response_ms)\ntop2_tags = Counter(tags).most_common(2)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import statistics\nfrom collections import Counter\n\nresponse_ms = [50, 55, 60, 52, 5000]\ntags = [\"timeout\", \"auth\", \"timeout\", \"timeout\", \"quota\", \"auth\"]\n\navg_ms = statistics.mean(response_ms)\nmed_ms = statistics.median(response_ms)\ntop2_tags = Counter(tags).most_common(2)\n\nprint(f\"均值：{avg_ms} | 中位数：{med_ms} | Top2：{top2_tags}\")"
+    }
+  ],
+  "solutionCode": "import statistics\nfrom collections import Counter\n\nresponse_ms = [50, 55, 60, 52, 5000]\ntags = [\"timeout\", \"auth\", \"timeout\", \"timeout\", \"quota\", \"auth\"]\n\navg_ms = statistics.mean(response_ms)\nmed_ms = statistics.median(response_ms)\ntop2_tags = Counter(tags).most_common(2)\n\nprint(f\"均值：{avg_ms} | 中位数：{med_ms} | Top2：{top2_tags}\")",
+  "testCases": [
+    {
+      "id": "tc-median-vs-mean",
+      "title": "均值被拉偏到 1043.4，而中位数稳在 55",
+      "assertCode": "assert _user_ns['avg_ms'] == 1043.4\nassert _user_ns['med_ms'] == 55",
+      "failHint": "分别调用 statistics.mean 与 statistics.median。"
+    },
+    {
+      "id": "tc-counter-top2",
+      "title": "Top2 错误标签为 [('timeout', 3), ('auth', 2)]",
+      "assertCode": "assert _user_ns['top2_tags'] == [('timeout', 3), ('auth', 2)]",
+      "failHint": "使用 Counter(tags).most_common(2)。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "防极值校准仪",
+    "equipmentDesc": "从此汇报数据再也不会被极端值忽悠！"
+  }
+}

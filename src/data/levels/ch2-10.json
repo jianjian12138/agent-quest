@@ -1,0 +1,69 @@
+{
+  "id": "ch2-10",
+  "chapterId": "continent-2",
+  "order": 26,
+  "track": "main",
+  "title": "【19】异常处理：try/except 与自定义异常",
+  "subtitle": "安全解析模型返回的 JSON，捕获格式错误并抛出清晰的业务异常",
+  "knowledgeTags": [
+    "try/except 精准捕获",
+    "自定义异常类继承 Exception",
+    "finally 资源收尾兜底"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "大模型偶尔不听话吐出一句半截 JSON，整个脚本直接崩掉白屏了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "给解析代码穿上防弹衣 `try/except json.JSONDecodeError`！阿智能不能稳稳活下来不崩溃，全看这关！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "用 `try...except` 精准捕获可预期的异常（如 `json.JSONDecodeError`），不要裸写 `except:` 吞掉所有错；定义继承自 `Exception` 的自定义异常能让业务报错更醒目。",
+    "analogy": "就像给玻璃杯装安全气囊：万一模型返回坏 JSON 摔到地上，`except` 稳稳接住并返回兜底默认值，服务绝不宕机！",
+    "exampleCode": "import json\n\nclass BadOutputError(Exception):\n    pass\n\ndef safe_parse_json(raw: str) -> dict:\n    try:\n        return json.loads(raw)\n    except json.JSONDecodeError:\n        return {\"error\": \"JSON格式损坏\"}",
+    "exampleExplanation": "精准捕获 `json.JSONDecodeError` 不会掩盖拼写错误等其他 Bug。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 10 关（主线）：编写防崩溃 JSON 解析函数\nimport json\n\nclass BadOutputError(Exception):\n    pass\n\ndef safe_parse_json(raw: str) -> dict:\n    # TODO：用 try/except json.JSONDecodeError 安全解析 raw\n    # 若解析成功返回字典；若 JSON 损坏返回 {\"ok\": False, \"error\": \"invalid_json\"}\n    # 若 raw 为空字符串（strip 后为空），主动 raise BadOutputError(\"输出为空\")\n    pass\n\ngood = safe_parse_json('{\"score\": 95}')\nbad = safe_parse_json('{broken json')\nprint(\"正常：\", good, \"| 损坏兜底：\", bad)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先判断 `if not raw.strip(): raise BadOutputError(\"输出为空\")`，再用 `try: return json.loads(raw)` 和 `except json.JSONDecodeError:` 返回兜底字典。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "if not raw.strip():\n    raise BadOutputError(\"输出为空\")\ntry:\n    return json.loads(raw)\nexcept json.JSONDecodeError:\n    return {\"ok\": False, \"error\": \"invalid_json\"}"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import json\n\nclass BadOutputError(Exception):\n    pass\n\ndef safe_parse_json(raw: str) -> dict:\n    if not raw.strip():\n        raise BadOutputError(\"输出为空\")\n    try:\n        return json.loads(raw)\n    except json.JSONDecodeError:\n        return {\"ok\": False, \"error\": \"invalid_json\"}\n\ngood = safe_parse_json('{\"score\": 95}')\nbad = safe_parse_json('{broken json')\nprint(\"正常：\", good, \"| 损坏兜底：\", bad)"
+    }
+  ],
+  "solutionCode": "import json\n\nclass BadOutputError(Exception):\n    pass\n\ndef safe_parse_json(raw: str) -> dict:\n    if not raw.strip():\n        raise BadOutputError(\"输出为空\")\n    try:\n        return json.loads(raw)\n    except json.JSONDecodeError:\n        return {\"ok\": False, \"error\": \"invalid_json\"}\n\ngood = safe_parse_json('{\"score\": 95}')\nbad = safe_parse_json('{broken json')\nprint(\"正常：\", good, \"| 损坏兜底：\", bad)",
+  "testCases": [
+    {
+      "id": "tc-parse-good-bad",
+      "title": "正常 JSON 成功解析，损坏 JSON 优雅兜底不崩溃",
+      "assertCode": "assert _user_ns['good'] == {'score': 95}\nassert _user_ns['bad'] == {'ok': False, 'error': 'invalid_json'}",
+      "failHint": "捕获 json.JSONDecodeError 并返回 {'ok': False, 'error': 'invalid_json'}。"
+    },
+    {
+      "id": "tc-raise-custom",
+      "title": "空白输入主动抛出自定义异常 BadOutputError",
+      "assertCode": "fn = _user_ns['safe_parse_json']\nerr_cls = _user_ns['BadOutputError']\nraised = False\ntry:\n    fn('   ')\nexcept err_cls:\n    raised = True\nassert raised, '空白输入应当抛出 BadOutputError'",
+      "failHint": "用 if not raw.strip(): raise BadOutputError('输出为空')。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "异常防弹护板",
+    "equipmentDesc": "阿智学会接住坏输出，再也不会动不动白屏崩溃！"
+  }
+}

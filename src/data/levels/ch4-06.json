@@ -1,0 +1,69 @@
+{
+  "id": "ch4-06",
+  "chapterId": "continent-4",
+  "order": 47,
+  "track": "treasure",
+  "title": "【爬虫12】异步并发拉取多页数据",
+  "subtitle": "用 asyncio.gather 并发模拟 httpx.AsyncClient 抓取 4 个分片接口",
+  "knowledgeTags": [
+    "异步 HTTP 并发思维",
+    "asyncio.gather 聚合多页",
+    "合并多页列表结果"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "要抓 4 个分片页的数据，一页一页串行等太慢了！怎么一口气全拉回来？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "实战里用 `httpx.AsyncClient` 配 `asyncio.gather`，在浏览器沙箱里咱们用 `asyncio.sleep(0)` 模拟异步接口，体会一把极速并发拉取！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "并发抓取多页数据的经典模板是：`pages = await asyncio.gather(*(fetch_page(i) for i in page_ids))`，然后把多页列表拍平合并。",
+    "analogy": "就像派 4 个跑腿小哥同时去 4 个窗口取餐，等他们全回来把餐盒摆成一排，速度直接翻 4 倍！",
+    "exampleCode": "import asyncio\n\nasync def fetch_page(page: int) -> list[str]:\n    await asyncio.sleep(0.01)\n    return [f\"p{page}-item1\"]\n\nasync def main():\n    pages = await asyncio.gather(*(fetch_page(i) for i in [1, 2, 3, 4]))\n    return [item for p in pages for item in p]",
+    "exampleExplanation": "浏览器 Pyodide 会自动兼容 `asyncio.run(main())`，零事件循环冲突！"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 6 关（藏宝）：并发拉取 4 页数据并合并为一维列表\nimport asyncio\n\nMOCK_PAGES = {\n    1: [\"书A\", \"书B\"],\n    2: [\"书C\"],\n    3: [\"书D\", \"书E\"],\n    4: [\"书F\"],\n}\n\nasync def fetch_page(page_id: int) -> list[str]:\n    await asyncio.sleep(0.01)\n    return MOCK_PAGES[page_id]\n\nasync def fetch_all(page_ids: list[int]) -> list[str]:\n    # TODO：用 await asyncio.gather(*(fetch_page(pid) for pid in page_ids)) 并发拉取\n    # 并把二维列表拍平成一维列表返回\n    return []\n\nall_books = asyncio.run(fetch_all([1, 2, 3, 4]))\nprint(\"并发汇总书单：\", all_books)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`pages = await asyncio.gather(*(fetch_page(pid) for pid in page_ids))`，再拍平 `return [item for p in pages for item in p]`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "pages = await asyncio.gather(*(fetch_page(pid) for pid in page_ids))\nreturn [item for p in pages for item in p]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import asyncio\n\nMOCK_PAGES = {\n    1: [\"书A\", \"书B\"],\n    2: [\"书C\"],\n    3: [\"书D\", \"书E\"],\n    4: [\"书F\"],\n}\n\nasync def fetch_page(page_id: int) -> list[str]:\n    await asyncio.sleep(0.01)\n    return MOCK_PAGES[page_id]\n\nasync def fetch_all(page_ids: list[int]) -> list[str]:\n    pages = await asyncio.gather(*(fetch_page(pid) for pid in page_ids))\n    return [item for p in pages for item in p]\n\nall_books = asyncio.run(fetch_all([1, 2, 3, 4]))\nprint(\"并发汇总书单：\", all_books)"
+    }
+  ],
+  "solutionCode": "import asyncio\n\nMOCK_PAGES = {\n    1: [\"书A\", \"书B\"],\n    2: [\"书C\"],\n    3: [\"书D\", \"书E\"],\n    4: [\"书F\"],\n}\n\nasync def fetch_page(page_id: int) -> list[str]:\n    await asyncio.sleep(0.01)\n    return MOCK_PAGES[page_id]\n\nasync def fetch_all(page_ids: list[int]) -> list[str]:\n    pages = await asyncio.gather(*(fetch_page(pid) for pid in page_ids))\n    return [item for p in pages for item in p]\n\nall_books = asyncio.run(fetch_all([1, 2, 3, 4]))\nprint(\"并发汇总书单：\", all_books)",
+  "testCases": [
+    {
+      "id": "tc-async-merge",
+      "title": "成功并发抓回并拍平 6 本书 ['书A'..'书F']",
+      "assertCode": "assert _user_ns['all_books'] == ['书A', '书B', '书C', '书D', '书E', '书F']",
+      "failHint": "使用 asyncio.gather 并发抓取后用双层推导式拍平列表。"
+    },
+    {
+      "id": "tc-async-count",
+      "title": "返回长度为 6 的一维列表",
+      "assertCode": "res = _user_ns['all_books']\nassert isinstance(res, list) and len(res) == 6 and isinstance(res[0], str)",
+      "failHint": "确保返回值是一维字符串列表而非嵌套列表。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "多页并发渔网",
+    "equipmentDesc": "爬虫篇完美收官！下一站踏入数据分析炼金术！"
+  }
+}

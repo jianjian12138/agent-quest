@@ -1,0 +1,69 @@
+{
+  "id": "ch2-07",
+  "chapterId": "continent-2",
+  "order": 23,
+  "track": "main",
+  "title": "【16】装饰器：@decorator 一行加日志",
+  "subtitle": "编写通用日志装饰器 @log_call，不改原函数代码即可记录调用次数",
+  "knowledgeTags": [
+    "@decorator 语法糖",
+    "functools.wraps 保留函数名",
+    "*args / **kwargs 透传参数"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "Agent 有十几个工具函数，老板要求每次调用都打印日志，难道我要一个个复制粘贴 print 吗？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "别动原函数！戴上一顶 `@log_call` 装饰器帽子，零侵入给任意函数外挂日志记录！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "装饰器本质是“接收一个函数、返回一个增强版包装函数”。配合 `@functools.wraps(func)` 保留原函数的名字和文档，`*args, **kwargs` 可以透传任意参数。",
+    "analogy": "就像给手机套保护壳：手机主板（原函数）一行不用改，壳子（装饰器）自动帮你记录每一次点击和返回值！",
+    "exampleCode": "from functools import wraps\n\ndef log_call(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f\"调用 {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper",
+    "exampleExplanation": "`@log_call` 等价于 `query_order = log_call(query_order)`。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 7 关（主线）：编写零侵入日志装饰器\nfrom functools import wraps\n\ncall_logs = []\n\ndef log_call(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        # TODO：把 func.__name__ 追加到 call_logs，再调用原函数并返回结果\n        pass\n    return wrapper\n\n@log_call\ndef add_numbers(a, b):\n    return a + b\n\nans = add_numbers(10, 25)\nprint(\"结果：\", ans, \"日志：\", call_logs)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `wrapper` 里先 `call_logs.append(func.__name__)`，然后 `return func(*args, **kwargs)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "call_logs.append(func.__name__)\nreturn func(*args, **kwargs)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from functools import wraps\n\ncall_logs = []\n\ndef log_call(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        call_logs.append(func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef add_numbers(a, b):\n    return a + b\n\nans = add_numbers(10, 25)\nprint(\"结果：\", ans, \"日志：\", call_logs)"
+    }
+  ],
+  "solutionCode": "from functools import wraps\n\ncall_logs = []\n\ndef log_call(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        call_logs.append(func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef add_numbers(a, b):\n    return a + b\n\nans = add_numbers(10, 25)\nprint(\"结果：\", ans, \"日志：\", call_logs)",
+  "testCases": [
+    {
+      "id": "tc-decorator-return",
+      "title": "原函数返回值 35 与函数名均被正确保留",
+      "assertCode": "assert _user_ns['ans'] == 35, f'ans 期望 35，实际为 {_user_ns[\"ans\"]}'\nassert _user_ns['add_numbers'].__name__ == 'add_numbers', '缺少 @wraps(func)'",
+      "failHint": "记得使用 @wraps(func) 并 return func(*args, **kwargs)。"
+    },
+    {
+      "id": "tc-decorator-log",
+      "title": "call_logs 成功记录被调用的函数名",
+      "assertCode": "assert _user_ns['call_logs'] == ['add_numbers'], f'实际日志为 {_user_ns[\"call_logs\"]}'",
+      "failHint": "在调用原函数前执行 call_logs.append(func.__name__)。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "装饰器外挂壳",
+    "equipmentDesc": "一行 @decorator 给任意 Agent 工具加日志、缓存或重试！"
+  }
+}

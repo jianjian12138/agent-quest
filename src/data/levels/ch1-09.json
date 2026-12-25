@@ -1,0 +1,160 @@
+{
+  "id": "ch1-09",
+  "chapterId": "chapter-09",
+  "order": 9,
+  "track": "main",
+  "title": "【06】函数：把一段逻辑包起来反复用",
+  "subtitle": "封装接口健康检查函数，分清 return 与 print，用 lambda 挑出最稳服务",
+  "knowledgeTags": [
+    "def 定义函数与默认参数",
+    "return vs print 本质区别",
+    "lambda 匿名小函数"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "我写了计算接口成功率的逻辑，但外面接到的永远是 None，气死我了！"
+    },
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "快看看你是不是只写了 print，忘了把结果交出来？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "`print` 只是厨师在后厨喊一嗓子，`return` 才是把菜端上桌！再加上 `lambda` 排序小纸条，这关就稳了！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`def` 把重复逻辑封装成函数，支持默认参数；`return` 将结果交给调用者并结束函数（不写 `return` 默认返回 `None`）；`lambda` 适合写一句话排序/比较规则。",
+    "analogy": "`print` 像厨师喊“菜好啦”但没端出来；`return` 才是服务员把盘子稳稳端到你面前的桌子上让你接住。`lambda item: item[\"rate\"]` 就是给 `max()` 的小纸条：“比大小只看 `rate` 字段！”",
+    "exampleCode": "def check_api_health(total_req: int, error_req: int, pass_line: float = 95.0) -> dict:\n    if total_req <= 0:\n        return {\"rate\": 0.0, \"passed\": False}\n    success_rate = round((total_req - error_req) / total_req * 100, 2)\n    return {\"rate\": success_rate, \"passed\": success_rate >= pass_line}\n\nres = check_api_health(1000, 12)\nservices = [{\"name\": \"支付\", \"rate\": 99.8}, {\"name\": \"订单\", \"rate\": 98.5}]\nbest_svc = max(services, key=lambda item: item[\"rate\"])\nprint(\"最稳定的服务是：\", best_svc[\"name\"])",
+    "exampleExplanation": "调用 `check_api_health(1000, 12)` 没传第 3 个参数，会自动使用默认及格线 `95.0`。"
+  },
+  "starterCode": "# 🎯 第 9 关任务：封装 check_api_health 函数并用 lambda 找出最稳服务\ndef check_api_health(total_req: int, error_req: int, pass_line: float = 95.0) -> dict:\n    if total_req <= 0:\n        return {\"rate\": 0.0, \"passed\": False}\n    # TODO 1：计算 success_rate = round((total_req - error_req) / total_req * 100, 2)\n    # TODO 2：用 return 返回 {\"rate\": success_rate, \"passed\": success_rate >= pass_line}\n    pass\n\nres = check_api_health(1000, 12)\nprint(\"接口健康度检查结果：\", res)\n\nservices = [{\"name\": \"支付\", \"rate\": 99.8}, {\"name\": \"订单\", \"rate\": 98.5}]\n# TODO 3：使用 max() 和 key=lambda item: item[\"rate\"] 选出最稳定服务\nbest_svc = None\nprint(\"最稳定的服务是：\", best_svc[\"name\"] if best_svc else \"待完成\")\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "函数里算出 `success_rate` 后一定要用 `return` 返回字典；`best_svc` 写成 `max(services, key=lambda item: item[\"rate\"])`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "success_rate = round((total_req - error_req) / total_req * 100, 2)\nreturn {\"rate\": success_rate, \"passed\": success_rate >= pass_line}\n\nbest_svc = max(services, key=lambda item: item[\"rate\"])"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def check_api_health(total_req: int, error_req: int, pass_line: float = 95.0) -> dict:\n    if total_req <= 0:\n        return {\"rate\": 0.0, \"passed\": False}\n    success_rate = round((total_req - error_req) / total_req * 100, 2)\n    return {\"rate\": success_rate, \"passed\": success_rate >= pass_line}\n\nres = check_api_health(1000, 12)\nprint(\"接口健康度检查结果：\", res)\n\nservices = [{\"name\": \"支付\", \"rate\": 99.8}, {\"name\": \"订单\", \"rate\": 98.5}]\nbest_svc = max(services, key=lambda item: item[\"rate\"])\nprint(\"最稳定的服务是：\", best_svc[\"name\"])"
+    }
+  ],
+  "solutionCode": "def check_api_health(total_req: int, error_req: int, pass_line: float = 95.0) -> dict:\n    if total_req <= 0:\n        return {\"rate\": 0.0, \"passed\": False}\n    success_rate = round((total_req - error_req) / total_req * 100, 2)\n    return {\"rate\": success_rate, \"passed\": success_rate >= pass_line}\n\nres = check_api_health(1000, 12)\nprint(\"接口健康度检查结果：\", res)\n\nservices = [{\"name\": \"支付\", \"rate\": 99.8}, {\"name\": \"订单\", \"rate\": 98.5}]\nbest_svc = max(services, key=lambda item: item[\"rate\"])\nprint(\"最稳定的服务是：\", best_svc[\"name\"])",
+  "testCases": [
+    {
+      "id": "tc-fn-normal",
+      "title": "check_api_health(1000, 12) 返回 rate=98.8, passed=True",
+      "assertCode": "_fn = _user_ns.get('check_api_health')\nassert callable(_fn), '没有找到函数 check_api_health'\n_r = _fn(1000, 12)\nassert _r == {'rate': 98.8, 'passed': True}, f'期望返回 {{\"rate\": 98.8, \"passed\": True}}，实际返回 {_r}'",
+      "failHint": "别忘了在函数末尾写 return 返回包含 rate 和 passed 的字典！"
+    },
+    {
+      "id": "tc-fn-boundary",
+      "title": "边界测试：total_req=0 或低于及格线时返回 passed=False",
+      "assertCode": "_fn = _user_ns['check_api_health']\nassert _fn(0, 0) == {'rate': 0.0, 'passed': False}, 'total_req<=0 应返回 rate=0.0, passed=False'\nassert _fn(100, 20, pass_line=95.0)['passed'] is False, '成功率 80% 低于 95% 时 passed 应为 False'",
+      "failHint": "检查默认参数 pass_line: float = 95.0 与 is_passed 比较逻辑。"
+    },
+    {
+      "id": "tc-lambda-max",
+      "title": "best_svc 正确选出「支付」服务",
+      "assertCode": "assert _user_ns.get('best_svc', {}).get('name') == '支付', '请用 max(services, key=lambda item: item[\"rate\"]) 找出最稳服务'",
+      "failHint": "使用 lambda item: item[\"rate\"] 作为 max() 的 key 参数。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "逻辑封装盒",
+    "equipmentDesc": "阿智学会了把常用能力打包成可复用的工具函数！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "def 定义函数：括号里带默认参数 pass_line=95.0，调用时可不传。"
+    },
+    {
+      "line": 2,
+      "plain": "防御式检查：请求总数为 0 时绝不能做除法，防除零崩溃！"
+    },
+    {
+      "line": 3,
+      "plain": "直接提前返回 0% 成功率和不通过状态。"
+    },
+    {
+      "line": 4,
+      "plain": "计算成功率，并 round(..., 2) 四舍五入保留两位小数。"
+    },
+    {
+      "line": 5,
+      "plain": "把成功率和是否达标打包成一个清晰字典返回。"
+    },
+    {
+      "line": 7,
+      "plain": "调用刚才的函数，省略第三个参数就自动用默认的 95.0。"
+    },
+    {
+      "line": 8,
+      "plain": "准备两个服务的健康度列表。"
+    },
+    {
+      "line": 9,
+      "plain": "lambda 是迷你匿名函数：告诉 max() 专门按每个字典的 rate 来比。"
+    },
+    {
+      "line": 10,
+      "plain": "打印得分最高、最稳定的服务名。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "定义 check_api_health，带类型提示和默认及格线 95.0。"
+    },
+    {
+      "line": 2,
+      "plain": "边界护栏：总请求数 <= 0 时提前挡住，防止 ZeroDivisionError。"
+    },
+    {
+      "line": 3,
+      "plain": "返回兜底字典，保持返回值结构稳定一致。"
+    },
+    {
+      "line": 4,
+      "plain": "算出成功率百分比并保留 2 位小数。"
+    },
+    {
+      "line": 5,
+      "plain": "返回包含 rate 与 passed 布尔值的字典。"
+    },
+    {
+      "line": 7,
+      "plain": "实测调用 1000 次请求错 12 次的健康度。"
+    },
+    {
+      "line": 8,
+      "plain": "打印健康度结果字典。"
+    },
+    {
+      "line": 10,
+      "plain": "定义服务列表供 max() 对比。"
+    },
+    {
+      "line": 11,
+      "plain": "用 lambda 按 rate 字段挑出最稳的服务。"
+    },
+    {
+      "line": 12,
+      "plain": "打印胜出的服务名。"
+    }
+  ]
+}

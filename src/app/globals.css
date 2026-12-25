@@ -1,0 +1,737 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b0f0e;
+  --surface: #111816;
+  --surface-elevated: #151f1c;
+  --foreground: #e5ece9;
+  --muted: #8ea39a;
+  --accent-neon: #6ee7b7;
+  --accent-neon-ink: #06110d;
+  --accent-orange: #f97316;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Dark Cyberpunk Tactical Utilities */
+.cyber-grid-bg {
+  background-color: #0b0f0e;
+  background-image:
+    linear-gradient(rgba(110, 231, 183, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 231, 183, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.cyber-card {
+  background-color: rgba(17, 24, 22, 0.94);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.cyber-card-solid {
+  background-color: #111816;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.cyber-btn-primary {
+  background-color: #6ee7b7;
+  color: #06110d;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 120ms ease,
+    box-shadow 150ms ease;
+}
+
+.cyber-btn-primary:hover:not(:disabled) {
+  background-color: #5ad6a6;
+  box-shadow: 0 0 18px rgba(110, 231, 183, 0.35);
+}
+
+.cyber-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cyber-hangar-bg {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.12), transparent 58%),
+    linear-gradient(rgba(110, 231, 183, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 231, 183, 0.05) 1px, transparent 1px),
+    #090d0c;
+  background-size: 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+}
+
+/* Azhi (AI Partner) modular SVG micro-animations */
+@keyframes azhi-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes azhi-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes azhi-scan {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes azhi-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes azhi-pulse-ring {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(-16px) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(220px) rotate(540deg);
+  }
+}
+
+.azhi-idle {
+  animation: azhi-float 3s ease-in-out infinite;
+}
+
+.azhi-eye-blink {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: azhi-blink 5s ease-in-out infinite;
+}
+
+.azhi-eye-scan {
+  animation: azhi-scan 0.9s ease-in-out infinite;
+}
+
+.azhi-error {
+  animation: azhi-shake 0.35s ease-in-out 2;
+}
+
+.azhi-level-up {
+  animation: azhi-float 0.8s ease-in-out infinite;
+}
+
+.azhi-antenna-glow {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: azhi-pulse-ring 1s ease-in-out infinite;
+}
+
+.confetti-piece {
+  animation: confetti-fall 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes trace-step-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.trace-step-enter {
+  animation: trace-step-in 0.25s ease-out forwards;
+}
+
+/* Battle HUD bar laser & shield micro-animations */
+@keyframes battle-laser-fire {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.08);
+  }
+  25% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  70% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes battle-shield-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes battle-hit-flash {
+  0% {
+    filter: brightness(1.8);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+.battle-laser-beam {
+  transform-origin: left center;
+  transform-box: fill-box;
+  animation: battle-laser-fire 0.5s ease-out forwards;
+}
+
+.battle-shield-shake {
+  animation: battle-shield-shake 0.35s ease-in-out 1;
+}
+
+.battle-hit-flash {
+  animation: battle-hit-flash 0.35s ease-out forwards;
+}
+
+/* v2.0 Operator Skill & Ult VFX Keyframes */
+@keyframes vfx-scan-sweep {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-scan-vert {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-emp-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-hex-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes vfx-twin-laser-shot {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  20% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  75% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-data-rain-fall {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+@keyframes vfx-firewall-flash {
+  0% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  18% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+  }
+  78% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+@keyframes vfx-banner-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.vfx-scan-beam {
+  animation: vfx-scan-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-scan-vert {
+  animation: vfx-scan-vert 1.2s ease-in-out forwards;
+}
+
+.vfx-emp-ring {
+  animation: vfx-emp-expand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vfx-hex-shield {
+  animation: vfx-hex-pulse 1.5s ease-out forwards;
+}
+
+.vfx-twin-laser {
+  transform-origin: left center;
+  animation: vfx-twin-laser-shot 0.95s ease-out forwards;
+}
+
+.vfx-data-column {
+  animation: vfx-data-rain-fall 1.4s linear forwards;
+}
+
+.vfx-firewall-overlay {
+  animation: vfx-firewall-flash 1.45s ease-in-out forwards;
+}
+
+.vfx-banner {
+  animation: vfx-banner-in 1.6s ease-out forwards;
+}
+
+/* v2.5 Live Battle Stage, Tactical Radar & Encrypted Radio Keyframes */
+@keyframes stage-lunge-right {
+  0% {
+    transform: translateX(0);
+  }
+  28% {
+    transform: translateX(18px) scale(1.04);
+  }
+  65% {
+    transform: translateX(6px);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes stage-boss-hit {
+  0% {
+    transform: translateX(0);
+    filter: brightness(2.2) contrast(1.2);
+  }
+  20% {
+    transform: translateX(8px);
+    filter: brightness(2.4);
+  }
+  42% {
+    transform: translateX(-6px);
+    filter: brightness(1.6);
+  }
+  68% {
+    transform: translateX(4px);
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes stage-boss-explode {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.12);
+    filter: brightness(2.8) saturate(0.2);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.92) rotate(4deg);
+    filter: brightness(2.2) hue-rotate(-30deg);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(0.84);
+    filter: grayscale(0.85) brightness(0.45);
+    opacity: 0.55;
+  }
+}
+
+@keyframes stage-explode-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes stage-player-hit {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-8px);
+  }
+  38% {
+    transform: translateX(6px);
+  }
+  58% {
+    transform: translateX(-5px);
+  }
+  78% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes stage-laser-player-shot {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  18% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  72% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes stage-laser-enemy-shot {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  20% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  72% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes stage-crit-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.12);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -26px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -42px) scale(0.92);
+  }
+}
+
+@keyframes stage-spark-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx, 20px), var(--sy, -20px)) scale(0.2);
+  }
+}
+
+@keyframes radar-sweep-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radio-wave-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes toast-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) translateX(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+}
+
+.stage-lunge-right {
+  animation: stage-lunge-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.stage-boss-hit {
+  animation: stage-boss-hit 0.38s ease-out forwards;
+}
+
+.stage-boss-explode {
+  animation: stage-boss-explode 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.stage-explode-ring {
+  animation: stage-explode-ring 0.85s ease-out forwards;
+}
+
+.stage-player-hit {
+  animation: stage-player-hit 0.42s ease-in-out 1;
+}
+
+.stage-laser-player {
+  transform-origin: left center;
+  animation: stage-laser-player-shot 0.46s ease-out forwards;
+}
+
+.stage-laser-enemy {
+  transform-origin: right center;
+  animation: stage-laser-enemy-shot 0.48s ease-out forwards;
+}
+
+.stage-crit-float {
+  animation: stage-crit-float 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.stage-spark {
+  animation: stage-spark-burst 0.55s ease-out forwards;
+}
+
+.radar-sweep {
+  animation: radar-sweep-spin 6.5s linear infinite;
+}
+
+.radio-wave-bar {
+  transform-origin: center bottom;
+  animation: radio-wave-pulse 0.85s ease-in-out infinite;
+}
+
+.toast-radio-enter {
+  animation: toast-slide-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* v3.0-B Daily Streak Flame & Operator Star Borders */
+@keyframes streak-flame-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.65));
+  }
+  50% {
+    transform: translateY(-2px) scale(1.12);
+    filter: drop-shadow(0 0 9px rgba(251, 146, 60, 0.95));
+  }
+}
+
+.streak-flame-pulse {
+  animation: streak-flame-bounce 1.4s ease-in-out infinite;
+}
+
+@keyframes operator-star-2-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 12px rgba(110, 231, 183, 0.32),
+      inset 0 0 10px rgba(110, 231, 183, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 0 24px rgba(110, 231, 183, 0.62),
+      inset 0 0 16px rgba(110, 231, 183, 0.24);
+  }
+}
+
+.operator-star-2 {
+  border-color: #6ee7b7 !important;
+  animation: operator-star-2-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes operator-star-3-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 16px rgba(245, 158, 11, 0.48),
+      0 0 28px rgba(253, 230, 138, 0.25),
+      inset 0 0 14px rgba(245, 158, 11, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 28px rgba(245, 158, 11, 0.78),
+      0 0 42px rgba(253, 230, 138, 0.42),
+      inset 0 0 22px rgba(253, 230, 138, 0.28);
+  }
+}
+
+.operator-star-3 {
+  border-color: #f59e0b !important;
+  animation: operator-star-3-glow 2.2s ease-in-out infinite;
+}
+
+/* CodeMirror container refinements */
+.cm-editor {
+  height: 100%;
+  font-size: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-scroller {
+  overflow: auto;
+  line-height: 1.6;
+}

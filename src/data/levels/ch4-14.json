@@ -1,0 +1,69 @@
+{
+  "id": "ch4-14",
+  "chapterId": "continent-4",
+  "order": 55,
+  "track": "treasure",
+  "title": "【数据08】可视化绘图：生成终端 ASCII 柱状图",
+  "subtitle": "不依赖重型绘图库，用 █ 字符按比例画出清爽直观的数据对比图",
+  "knowledgeTags": [
+    "数据比例归一化",
+    "字符串乘法绘柱状图",
+    "轻量终端可视化"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "一堆数字塞 PPT 里没人看，能不能直接在终端里画出一条条长短对比的柱状图？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "纯 Python 就能画！拿最大值做标尺，按比例乘以 `\"█\"` 方块，零依赖照样让老板一眼看懂谁是销冠！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "比例归一化公式：`bar_len = round(value / max_val * width)`；再用 `\"█\" * bar_len` 生成对应长度的进度柱，拼接标签与数值即可。",
+    "analogy": "就像把比赛得分画在黑板上：最高分画满 10 格方块，其他选手按比例画，高低立判！",
+    "exampleCode": "def bar_chart(data: dict, width: int = 10) -> str:\n    m = max(data.values())\n    return \"\\n\".join(f\"{k}: {'█' * round(v / m * width)} {v}\" for k, v in data.items())",
+    "exampleExplanation": "即使没有 matplotlib，在 CLI 或日志报告里用 ASCII 柱状图也非常直观！"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 14 关（藏宝）：绘制按比例缩放的文本柱状图\nscores = {\"AI\": 100, \"Python\": 50, \"QA\": 20}\n\ndef render_bars(data: dict[str, int], width: int = 10) -> str:\n    # TODO：按最大值 max_val 归一化计算柱长 round(v / max_val * width)\n    # 每行格式：f\"{k}: {'█' * bar_len} {v}\"，用 \"\\n\" 拼接返回\n    return \"\"\n\nchart = render_bars(scores, width=10)\nprint(chart)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先算 `max_val = max(data.values())`，然后逐项拼接 `f\"{k}: {'█' * round(v / max_val * width)} {v}\"`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "max_val = max(data.values())\nlines = [f\"{k}: {'█' * round(v / max_val * width)} {v}\" for k, v in data.items()]\nreturn \"\\n\".join(lines)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "scores = {\"AI\": 100, \"Python\": 50, \"QA\": 20}\n\ndef render_bars(data: dict[str, int], width: int = 10) -> str:\n    max_val = max(data.values())\n    lines = [\n        f\"{k}: {'█' * round(v / max_val * width)} {v}\"\n        for k, v in data.items()\n    ]\n    return \"\\n\".join(lines)\n\nchart = render_bars(scores, width=10)\nprint(chart)"
+    }
+  ],
+  "solutionCode": "scores = {\"AI\": 100, \"Python\": 50, \"QA\": 20}\n\ndef render_bars(data: dict[str, int], width: int = 10) -> str:\n    max_val = max(data.values())\n    lines = [\n        f\"{k}: {'█' * round(v / max_val * width)} {v}\"\n        for k, v in data.items()\n    ]\n    return \"\\n\".join(lines)\n\nchart = render_bars(scores, width=10)\nprint(chart)",
+  "testCases": [
+    {
+      "id": "tc-bar-scale",
+      "title": "最大值 AI 占满 10 格，Python 5 格，QA 2 格",
+      "assertCode": "lines = _user_ns['chart'].splitlines()\nassert lines[0] == 'AI: ' + '█' * 10 + ' 100'\nassert lines[1] == 'Python: ' + '█' * 5 + ' 50'\nassert lines[2] == 'QA: ' + '█' * 2 + ' 20'",
+      "failHint": "使用 round(v / max_val * width) 计算 '█' 重复次数。"
+    },
+    {
+      "id": "tc-bar-lines",
+      "title": "输出共 3 行且包含原始数值",
+      "assertCode": "assert len(_user_ns['chart'].splitlines()) == 3",
+      "failHint": "用 '\\n'.join(lines) 拼接每行。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "终端绘图画笔",
+    "equipmentDesc": "零依赖也能把枯燥数字变成一眼看懂的柱状图！"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ch3-05",
+  "chapterId": "continent-3",
+  "order": 34,
+  "track": "side",
+  "title": "【27】CLI 工具：用 argparse 解析命令行参数",
+  "subtitle": "把脚本封装成支持 --env 和 --limit 参数的专业命令行工具",
+  "knowledgeTags": [
+    "argparse.ArgumentParser",
+    "默认参数与类型转换",
+    "CLI 工具交付形态"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "每次跑巡检脚本都要打开代码改 env 和 limit 变量，太容易不小心提交脏代码了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用 `argparse` 给脚本装个命令行遥控器：`--env prod --limit 20`，不改代码就能切环境！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "标准库 `argparse` 用于解析命令行参数：`parser.add_argument(\"--env\", default=\"dev\")` 声明可选项，`parser.parse_args(argv)` 把参数列表解析成属性对象。",
+    "analogy": "就像给微波炉装上旋钮：不需要拆开面板改电路，直接拧到 `--env prod`、`--limit 20` 就能启动！",
+    "exampleCode": "import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument(\"--env\", default=\"dev\")\nparser.add_argument(\"--limit\", type=int, default=10)\nargs = parser.parse_args([\"--env\", \"prod\", \"--limit\", \"20\"])",
+    "exampleExplanation": "指定 `type=int` 会自动把字符串 `\"20\"` 转成整数 `20`。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 5 关（支线）：构建 argparse 命令行参数解析器\nimport argparse\n\ndef parse_cli(argv: list[str]):\n    parser = argparse.ArgumentParser(prog=\"azhi-check\")\n    # TODO：添加 --env（默认 \"dev\"）与 --limit（type=int, 默认 10）\n    return parser.parse_args(argv)\n\nargs_default = parse_cli([])\nargs_prod = parse_cli([\"--env\", \"prod\", \"--limit\", \"25\"])\nprint(\"默认：\", args_default, \"| 生产：\", args_prod)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "调用两次 `parser.add_argument(...)`，注意 `--limit` 加上 `type=int`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "parser.add_argument(\"--env\", default=\"dev\")\nparser.add_argument(\"--limit\", type=int, default=10)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import argparse\n\ndef parse_cli(argv: list[str]):\n    parser = argparse.ArgumentParser(prog=\"azhi-check\")\n    parser.add_argument(\"--env\", default=\"dev\")\n    parser.add_argument(\"--limit\", type=int, default=10)\n    return parser.parse_args(argv)\n\nargs_default = parse_cli([])\nargs_prod = parse_cli([\"--env\", \"prod\", \"--limit\", \"25\"])\nprint(\"默认：\", args_default, \"| 生产：\", args_prod)"
+    }
+  ],
+  "solutionCode": "import argparse\n\ndef parse_cli(argv: list[str]):\n    parser = argparse.ArgumentParser(prog=\"azhi-check\")\n    parser.add_argument(\"--env\", default=\"dev\")\n    parser.add_argument(\"--limit\", type=int, default=10)\n    return parser.parse_args(argv)\n\nargs_default = parse_cli([])\nargs_prod = parse_cli([\"--env\", \"prod\", \"--limit\", \"25\"])\nprint(\"默认：\", args_default, \"| 生产：\", args_prod)",
+  "testCases": [
+    {
+      "id": "tc-cli-default",
+      "title": "未传参时使用默认值 env='dev', limit=10",
+      "assertCode": "a = _user_ns['args_default']\nassert a.env == 'dev' and a.limit == 10",
+      "failHint": "添加 --env default='dev' 与 --limit type=int, default=10。"
+    },
+    {
+      "id": "tc-cli-custom",
+      "title": "传参时正确解析并把 limit 转为整数 25",
+      "assertCode": "a = _user_ns['args_prod']\nassert a.env == 'prod' and a.limit == 25 and isinstance(a.limit, int)",
+      "failHint": "确保 --limit 指定了 type=int。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "CLI 遥控面板",
+    "equipmentDesc": "你的脚本正式升级成可交付的命令行小工具！"
+  }
+}

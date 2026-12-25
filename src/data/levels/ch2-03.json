@@ -1,0 +1,69 @@
+{
+  "id": "ch2-03",
+  "chapterId": "continent-2",
+  "order": 19,
+  "track": "side",
+  "title": "【12】元类 metaclass：用 type() 动态造类",
+  "subtitle": "理解类也是对象，用 type(类名, 父类元组, 属性字典) 在运行时造出特工类",
+  "knowledgeTags": [
+    "万物皆对象与类的本质",
+    "type() 三参数动态造类",
+    "metaclass 框架拦截思想"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "我看 Pydantic 源码里到处写着 metaclass，吓得不敢点进去！元类到底是啥？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "记住月饼比喻：实例是月饼，class 是塑料模具，type 元类就是造模具的注塑机！平时不用自己造，体验一次就祛魅了！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "在 Python 里 `class` 本身也是对象，默认由 `type` 造出来。调用 `type(类名, 父类元组, 属性方法字典)` 就可以不写 `class` 关键字，在运行时动态生成一个类。",
+    "analogy": "实例是**月饼**，`class` 是**塑料模具**，而 `type`（元类）就是工厂里**生产塑料模具的注塑机**。",
+    "exampleCode": "def say_hello(self):\n    return f\"特工【{self.agent_id}】报到！\"\n\nDynamicAgent = type(\"DynamicAgent\", (), {\"agent_id\": \"007\", \"greet\": say_hello})\nbot = DynamicAgent()\nprint(bot.greet(), type(DynamicAgent))",
+    "exampleExplanation": "`type(bot)` 是 `DynamicAgent`，而 `type(DynamicAgent)` 是 `<class 'type'>`。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 3 关（支线）：不用 class 关键字，用 type() 动态造类\ndef say_hello(self):\n    return f\"我是动态捏出来的特工【{self.agent_id}】\"\n\n# TODO：使用 type(\"DynamicAgentClass\", (), {...}) 创建包含 agent_id=\"007\" 和 greet=say_hello 的类\nDynamicAgentClass = None\n\nbot = DynamicAgentClass() if DynamicAgentClass else None\nprint(bot.greet() if bot else \"还没造出来哦\")\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`type()` 传 3 个参数：类名字符串 `\"DynamicAgentClass\"`、空元组 `()`、字典 `{\"agent_id\": \"007\", \"greet\": say_hello}`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "DynamicAgentClass = type(\n    \"DynamicAgentClass\",\n    (),\n    {\"agent_id\": \"007\", \"greet\": say_hello},\n)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def say_hello(self):\n    return f\"我是动态捏出来的特工【{self.agent_id}】\"\n\nDynamicAgentClass = type(\n    \"DynamicAgentClass\",\n    (),\n    {\"agent_id\": \"007\", \"greet\": say_hello},\n)\n\nbot = DynamicAgentClass()\nprint(bot.greet())\nprint(\"类的类型：\", type(DynamicAgentClass))"
+    }
+  ],
+  "solutionCode": "def say_hello(self):\n    return f\"我是动态捏出来的特工【{self.agent_id}】\"\n\nDynamicAgentClass = type(\n    \"DynamicAgentClass\",\n    (),\n    {\"agent_id\": \"007\", \"greet\": say_hello},\n)\n\nbot = DynamicAgentClass()\nprint(bot.greet())\nprint(\"类的类型：\", type(DynamicAgentClass))",
+  "testCases": [
+    {
+      "id": "tc-dynamic-class",
+      "title": "DynamicAgentClass 由 type 动态创建且名称正确",
+      "assertCode": "cls = _user_ns['DynamicAgentClass']\nassert isinstance(cls, type), 'DynamicAgentClass 必须是一个类'\nassert cls.__name__ == 'DynamicAgentClass', f'类名实际为 {cls.__name__}'",
+      "failHint": "使用 type(\"DynamicAgentClass\", (), {...}) 创建。"
+    },
+    {
+      "id": "tc-bot-greet",
+      "title": "bot 实例调用 greet() 返回特工 007 报到文案",
+      "assertCode": "bot = _user_ns['bot']\nassert bot is not None and '007' in bot.greet(), 'bot.greet() 应包含 007'",
+      "failHint": "在属性字典中放入 'agent_id': '007' 和 'greet': say_hello。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "模具注塑机图鉴",
+    "equipmentDesc": "看懂框架元类底层原理，再也不怕源码里的 metaclass！"
+  }
+}

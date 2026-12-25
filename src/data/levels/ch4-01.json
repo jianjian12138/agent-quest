@@ -1,0 +1,69 @@
+{
+  "id": "ch4-01",
+  "chapterId": "continent-4",
+  "order": 42,
+  "track": "treasure",
+  "title": "【爬虫07】JSON 接口解析：直取隐藏数据包",
+  "subtitle": "用 json.loads 解析嵌套分页接口返回并抽取书名列表（数据港起点）",
+  "knowledgeTags": [
+    "json.loads 反序列化",
+    "嵌套字典安全读取",
+    "分页接口数据结构"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "欢迎来到第 4 大陆数据港！其实很多网页数据根本不用抠 HTML，直接在 Network 面板找到 JSON 接口就完事了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "对！JSON 接口比扒 HTML 稳十倍！用 `json.loads` 解开嵌套字典，把书名列表和 `has_next` 翻页标志拿出来！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "打开浏览器 F12 的 Network → Fetch/XHR 面板常能发现干净的 JSON 接口。用 `json.loads(raw)` 转成 Python 字典后，逐层通过键名取出 `items` 与分页标志 `has_next`。",
+    "analogy": "扒 HTML 像从外卖包装盒里抠米粒；直接调 JSON 接口就像后厨直接端给你一碗分装好的标准盒饭！",
+    "exampleCode": "import json\ndata = json.loads('{\"data\": {\"items\": [{\"title\": \"AI\"}], \"has_next\": false}}')\ntitles = [x[\"title\"] for x in data[\"data\"][\"items\"]]",
+    "exampleExplanation": "JSON 里的 `false` 会自动变成 Python 的 `False`，`null` 会变成 `None`。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 1 关（藏宝）：解析嵌套 JSON 分页接口\nimport json\n\nraw_response = '''\n{\n  \"code\": 0,\n  \"data\": {\n    \"has_next\": true,\n    \"items\": [\n      {\"id\": 1, \"title\": \"Python 进阶\", \"price\": 59},\n      {\"id\": 2, \"title\": \"Agent 设计\", \"price\": 89}\n    ]\n  }\n}\n'''\n\n# TODO：解析 raw_response，提取 has_next 与所有书名 titles\npayload = {}\nhas_next = False\ntitles = []\n\nprint(\"还有下一页：\", has_next, \"| 书名：\", titles)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先 `payload = json.loads(raw_response)`，再从 `payload[\"data\"]` 取 `has_next` 与列表推导式 `[x[\"title\"] for x in ...]`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "payload = json.loads(raw_response)\ndata = payload[\"data\"]\nhas_next = data[\"has_next\"]\ntitles = [item[\"title\"] for item in data[\"items\"]]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import json\n\nraw_response = '''\n{\n  \"code\": 0,\n  \"data\": {\n    \"has_next\": true,\n    \"items\": [\n      {\"id\": 1, \"title\": \"Python 进阶\", \"price\": 59},\n      {\"id\": 2, \"title\": \"Agent 设计\", \"price\": 89}\n    ]\n  }\n}\n'''\n\npayload = json.loads(raw_response)\ndata = payload[\"data\"]\nhas_next = data[\"has_next\"]\ntitles = [item[\"title\"] for item in data[\"items\"]]\n\nprint(\"还有下一页：\", has_next, \"| 书名：\", titles)"
+    }
+  ],
+  "solutionCode": "import json\n\nraw_response = '''\n{\n  \"code\": 0,\n  \"data\": {\n    \"has_next\": true,\n    \"items\": [\n      {\"id\": 1, \"title\": \"Python 进阶\", \"price\": 59},\n      {\"id\": 2, \"title\": \"Agent 设计\", \"price\": 89}\n    ]\n  }\n}\n'''\n\npayload = json.loads(raw_response)\ndata = payload[\"data\"]\nhas_next = data[\"has_next\"]\ntitles = [item[\"title\"] for item in data[\"items\"]]\n\nprint(\"还有下一页：\", has_next, \"| 书名：\", titles)",
+  "testCases": [
+    {
+      "id": "tc-json-hasnext",
+      "title": "正确解析布尔值 has_next 为 True",
+      "assertCode": "assert _user_ns['has_next'] is True",
+      "failHint": "使用 json.loads(raw_response) 读取 data['has_next']。"
+    },
+    {
+      "id": "tc-json-titles",
+      "title": "成功提取两本书名",
+      "assertCode": "assert _user_ns['titles'] == ['Python 进阶', 'Agent 设计']",
+      "failHint": "使用列表推导式提取 data['items'] 中的 title 字段。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "JSON 直通吸管",
+    "equipmentDesc": "跳过繁琐 HTML，直接从接口拿到干净结构化数据！"
+  }
+}

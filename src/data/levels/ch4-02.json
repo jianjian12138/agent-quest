@@ -1,0 +1,69 @@
+{
+  "id": "ch4-02",
+  "chapterId": "continent-4",
+  "order": 43,
+  "track": "main",
+  "title": "【爬虫08】SQLite 落库：内置轻量数据库实战",
+  "subtitle": "用标准库 sqlite3 建表、参数化防注入插入并查询记录",
+  "knowledgeTags": [
+    "sqlite3 内存数据库",
+    "参数化占位符 ? 防注入",
+    "SELECT 查询汇总"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "抓回几千条商品数据全塞 JSON 文件里，想查“价格大于 50 的书”还得每次全读进内存！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "Python 自带 `sqlite3`！不用装任何数据库软件，用 `?` 占位符安全插数据，一句 SQL 毫秒级筛选！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`sqlite3.connect(\":memory:\")` 可以零配置创建内存数据库；插入数据时**永远使用 `?` 占位符传元组**，严禁手拼字符串防止 SQL 注入。",
+    "analogy": "JSON 文件像一叠便利贴，想找东西得一张张翻；`sqlite3` 就像带索引标签的铁皮档案柜，喊一声 `WHERE price > 50` 瞬间抽出来！",
+    "exampleCode": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE books (title TEXT, price REAL)\")\ncur.executemany(\"INSERT INTO books VALUES (?, ?)\", [(\"A\", 30), (\"B\", 60)])\nrows = cur.execute(\"SELECT title FROM books WHERE price > 50\").fetchall()",
+    "exampleExplanation": "`executemany` 一次批量插入多条记录，既安全又高速。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 2 关（主线）：用 sqlite3 建表、参数化插入并查询\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE books (title TEXT, price REAL)\")\n\nsample_books = [(\"Python小册\", 39.0), (\"Agent架构\", 88.0), (\"评测实战\", 65.0)]\n\n# TODO 1：使用 cur.executemany 与 (?, ?) 占位符安全插入 sample_books\n\n# TODO 2：查询价格 >= 60 的书名（按价格升序），存为 list[str] 到 expensive_titles\nexpensive_titles = []\n\nprint(\"高价书单：\", expensive_titles)\nconn.close()\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "插入：`cur.executemany(\"INSERT INTO books VALUES (?, ?)\", sample_books)`；查询：`SELECT title FROM books WHERE price >= 60 ORDER BY price ASC`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "cur.executemany(\"INSERT INTO books VALUES (?, ?)\", sample_books)\nrows = cur.execute(\"SELECT title FROM books WHERE price >= 60 ORDER BY price ASC\").fetchall()\nexpensive_titles = [r[0] for r in rows]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE books (title TEXT, price REAL)\")\n\nsample_books = [(\"Python小册\", 39.0), (\"Agent架构\", 88.0), (\"评测实战\", 65.0)]\ncur.executemany(\"INSERT INTO books VALUES (?, ?)\", sample_books)\nrows = cur.execute(\"SELECT title FROM books WHERE price >= 60 ORDER BY price ASC\").fetchall()\nexpensive_titles = [r[0] for r in rows]\n\nprint(\"高价书单：\", expensive_titles)\nconn.close()"
+    }
+  ],
+  "solutionCode": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE books (title TEXT, price REAL)\")\n\nsample_books = [(\"Python小册\", 39.0), (\"Agent架构\", 88.0), (\"评测实战\", 65.0)]\ncur.executemany(\"INSERT INTO books VALUES (?, ?)\", sample_books)\nrows = cur.execute(\"SELECT title FROM books WHERE price >= 60 ORDER BY price ASC\").fetchall()\nexpensive_titles = [r[0] for r in rows]\n\nprint(\"高价书单：\", expensive_titles)\nconn.close()",
+  "testCases": [
+    {
+      "id": "tc-sqlite-query",
+      "title": "成功查出价格 >= 60 的两本书并按升序排列",
+      "assertCode": "assert _user_ns['expensive_titles'] == ['评测实战', 'Agent架构'], f'实际为 {_user_ns[\"expensive_titles\"]}'",
+      "failHint": "使用 executemany 插入，并用 WHERE price >= 60 ORDER BY price ASC 查询。"
+    },
+    {
+      "id": "tc-sqlite-len",
+      "title": "返回类型为列表且不包含 39 元的低价书",
+      "assertCode": "t = _user_ns['expensive_titles']\nassert isinstance(t, list) and 'Python小册' not in t",
+      "failHint": "将 fetchall() 返回的元组解包为 [r[0] for r in rows]。"
+    }
+  ],
+  "reward": {
+    "xp": 110,
+    "equipmentName": "SQLite 档案铁柜",
+    "equipmentDesc": "零配置本地数据库技能解锁，单机也能管十万条数据！"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ch4-04",
+  "chapterId": "continent-4",
+  "order": 45,
+  "track": "treasure",
+  "title": "【爬虫10】编码修复：消灭网页中文乱码",
+  "subtitle": "构造规范 User-Agent 请求头，并用 bytes.decode 修复 UTF-8/GBK 乱码",
+  "knowledgeTags": [
+    "User-Agent 请求头伪装",
+    "bytes.decode 编码还原",
+    "utf-8 与 gbk 区别"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "抓回来的中文网页全是 `Ã¤Â½Â Ã¥Â¥Â½` 这种火星文，根本没法看！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "那是因为原始字节是 `utf-8`，却被误当成 `latin-1` 解码了！先用正确编码 `decode(\"utf-8\")` 就能瞬间还原中文！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "网络传输的都是原始字节（`bytes`）。遇到中文乱码时，只要拿到原始字节调用 `.decode(\"utf-8\")`（老网站可能是 `gbk`），就能恢复清晰中文；发请求时带上 `User-Agent` 头更像正常浏览器。",
+    "analogy": "编码就像密码本：用 UTF-8 本子写的字，拿 GBK 本子翻译肯定变火星文；换回同一本密码本瞬间可读！",
+    "exampleCode": "raw = \"你好 Agent\".encode(\"utf-8\")\nprint(raw.decode(\"utf-8\"))",
+    "exampleExplanation": "用 `raw.decode(\"utf-8\", errors=\"replace\")` 还能防止个别坏字节导致整段解码崩溃。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 4 关（藏宝）：修复字节乱码并构造请求头\nraw_bytes = \"产测双雄\".encode(\"utf-8\")\n\ndef decode_safely(data: bytes, encoding: str = \"utf-8\") -> str:\n    # TODO 1：使用 data.decode(encoding, errors=\"replace\") 还原字符串\n    return \"\"\n\ndef build_headers(ua: str) -> dict:\n    # TODO 2：返回包含 \"User-Agent\" 键的请求头字典\n    return {}\n\nfixed_text = decode_safely(raw_bytes)\nheaders = build_headers(\"AgentQuestBot/1.0\")\nprint(fixed_text, headers)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`return data.decode(encoding, errors=\"replace\")` 和 `return {\"User-Agent\": ua}`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "def decode_safely(data, encoding=\"utf-8\"):\n    return data.decode(encoding, errors=\"replace\")\ndef build_headers(ua):\n    return {\"User-Agent\": ua}"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "raw_bytes = \"产测双雄\".encode(\"utf-8\")\n\ndef decode_safely(data: bytes, encoding: str = \"utf-8\") -> str:\n    return data.decode(encoding, errors=\"replace\")\n\ndef build_headers(ua: str) -> dict:\n    return {\"User-Agent\": ua}\n\nfixed_text = decode_safely(raw_bytes)\nheaders = build_headers(\"AgentQuestBot/1.0\")\nprint(fixed_text, headers)"
+    }
+  ],
+  "solutionCode": "raw_bytes = \"产测双雄\".encode(\"utf-8\")\n\ndef decode_safely(data: bytes, encoding: str = \"utf-8\") -> str:\n    return data.decode(encoding, errors=\"replace\")\n\ndef build_headers(ua: str) -> dict:\n    return {\"User-Agent\": ua}\n\nfixed_text = decode_safely(raw_bytes)\nheaders = build_headers(\"AgentQuestBot/1.0\")\nprint(fixed_text, headers)",
+  "testCases": [
+    {
+      "id": "tc-decode-zh",
+      "title": "正确将 UTF-8 字节流还原为「产测双雄」",
+      "assertCode": "assert _user_ns['fixed_text'] == '产测双雄'",
+      "failHint": "使用 data.decode(encoding, errors='replace')。"
+    },
+    {
+      "id": "tc-headers-ua",
+      "title": "请求头字典正确包含 User-Agent",
+      "assertCode": "assert _user_ns['headers'] == {'User-Agent': 'AgentQuestBot/1.0'}",
+      "failHint": "返回 {'User-Agent': ua}。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "编码翻译密码本",
+    "equipmentDesc": "再也不怕中文网页变成火星文乱码！"
+  }
+}

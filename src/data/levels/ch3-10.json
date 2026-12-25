@@ -1,0 +1,69 @@
+{
+  "id": "ch3-10",
+  "chapterId": "continent-3",
+  "order": 39,
+  "track": "main",
+  "title": "【爬虫04】提取网页标题文字与属性（BS4 思路）",
+  "subtitle": "实现 select_texts 提取指定标签内的干净文本（兼容 BeautifulSoup 思维）",
+  "knowledgeTags": [
+    "定位标签取文字",
+    "正则与 strip 清洗空白",
+    "HTML 内容抽取封装"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "书店网页上每本书的标题都在 `<h3>` 标签里，还夹着好多换行符和空格，怎么一口气扒出来？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "记住先定位标签外壳，再取中间文字并 `.strip()` 清洗！在浏览器沙箱里用标准库 `re` 就能优雅实现！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "无论用 BeautifulSoup 的 `soup.select(\"h3\")` 还是标准库解析，提取思路都是统一的：**找标签外壳 → 取标签内文字 → `.strip()` 清洗空白**。",
+    "analogy": "就像剥瓜子：先找到所有瓜子壳（`<h3>...</h3>`），再把里面的瓜子仁（标题文字）一颗颗吹干净装进盘子！",
+    "exampleCode": "import re\ndef select_texts(html: str, tag: str) -> list[str]:\n    pattern = rf\"<{tag}[^>]*>(.*?)</{tag}>\"\n    return [m.strip() for m in re.findall(pattern, html, flags=re.S)]",
+    "exampleExplanation": "`re.S` 让 `.` 能匹配换行符，`*?` 非贪婪模式确保只匹配到最近的闭合标签。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 10 关（主线）：编写 select_texts 抽取网页标签文字\nimport re\n\ndef select_texts(html: str, tag: str) -> list[str]:\n    # TODO：提取 <tag ...>...</tag> 中的文字并 strip() 清洗空白\n    return []\n\npage = '''\n<div class=\"card\"><h3 class=\"title\">  Python 指南 </h3></div>\n<div class=\"card\"><h3 class=\"title\">\n  Agent 实战\n</h3></div>\n'''\ntitles = select_texts(page, \"h3\")\nprint(\"提取标题：\", titles)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "使用非贪婪正则 `rf\"<{tag}[^>]*>(.*?)</{tag}>\"` 配 `flags=re.S` 查找，然后列表推导式 `.strip()`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "pattern = rf\"<{tag}[^>]*>(.*?)</{tag}>\"\nreturn [m.strip() for m in re.findall(pattern, html, flags=re.S)]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import re\n\ndef select_texts(html: str, tag: str) -> list[str]:\n    pattern = rf\"<{tag}[^>]*>(.*?)</{tag}>\"\n    return [m.strip() for m in re.findall(pattern, html, flags=re.S)]\n\npage = '''\n<div class=\"card\"><h3 class=\"title\">  Python 指南 </h3></div>\n<div class=\"card\"><h3 class=\"title\">\n  Agent 实战\n</h3></div>\n'''\ntitles = select_texts(page, \"h3\")\nprint(\"提取标题：\", titles)"
+    }
+  ],
+  "solutionCode": "import re\n\ndef select_texts(html: str, tag: str) -> list[str]:\n    pattern = rf\"<{tag}[^>]*>(.*?)</{tag}>\"\n    return [m.strip() for m in re.findall(pattern, html, flags=re.S)]\n\npage = '''\n<div class=\"card\"><h3 class=\"title\">  Python 指南 </h3></div>\n<div class=\"card\"><h3 class=\"title\">\n  Agent 实战\n</h3></div>\n'''\ntitles = select_texts(page, \"h3\")\nprint(\"提取标题：\", titles)",
+  "testCases": [
+    {
+      "id": "tc-select-h3",
+      "title": "成功提取并清洗两个 <h3> 标题（含跨行）",
+      "assertCode": "assert _user_ns['titles'] == ['Python 指南', 'Agent 实战']",
+      "failHint": "使用 flags=re.S 与非贪婪匹配 (.*?) 并调用 .strip()。"
+    },
+    {
+      "id": "tc-select-other-tag",
+      "title": "支持任意标签名如 <span class='price'>",
+      "assertCode": "res = _user_ns['select_texts']('<span class=\"price\"> ¥39 </span><span>¥59</span>', 'span')\nassert res == ['¥39', '¥59']",
+      "failHint": "用 tag 参数动态拼出正则模式。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "标题剥壳器",
+    "equipmentDesc": "掌握网页抽取核心套路：先找外壳、再洗文字！"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ch3-01",
+  "chapterId": "continent-3",
+  "order": 30,
+  "track": "side",
+  "title": "【23】pyproject.toml：解析现代项目配置",
+  "subtitle": "用 Python 3.12 内置 tomllib 读取项目名、版本和依赖列表",
+  "knowledgeTags": [
+    "pyproject.toml 单一配置源",
+    "tomllib.loads 解析配置",
+    "依赖管理与 uv 思路"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "欢迎来到第 3 大陆加速谷！以前项目根目录散落着 setup.py、requirements.txt 好几个配置文件，到底该看哪个？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "现代 Python（如 uv）统一收口到一份 `pyproject.toml`！用标准库 `tomllib` 一行就能读出项目身份证！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "Python 3.11+ 内置了 `tomllib` 标准库，用 `tomllib.loads(文本)` 即可把 `pyproject.toml` 内容解析成普通字典。",
+    "analogy": "`pyproject.toml` 就像项目的“电子身份证”，名字、版本、需要哪些依赖全写在一张干净的表格里。",
+    "exampleCode": "import tomllib\ncfg = tomllib.loads('[project]\\nname = \"demo\"\\nversion = \"0.1.0\"')\nprint(cfg[\"project\"][\"name\"])",
+    "exampleExplanation": "`tomllib` 解析出来的结构和 JSON 字典几乎一样，直接用键名读取。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 1 关（支线）：用 tomllib 解析 pyproject.toml\nimport tomllib\n\ntoml_text = '''\n[project]\nname = \"agent-helper\"\nversion = \"1.2.0\"\ndependencies = [\"httpx\", \"pydantic\"]\n'''\n\n# TODO：用 tomllib.loads 解析 toml_text，并提取项目名、版本号和依赖数量\ncfg = {}\nproject_name = \"\"\nproject_version = \"\"\ndep_count = 0\n\nprint(project_name, project_version, \"依赖数：\", dep_count)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先 `cfg = tomllib.loads(toml_text)`，再从 `cfg[\"project\"]` 读取 `name`、`version` 和 `len(deps)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "cfg = tomllib.loads(toml_text)\nproj = cfg[\"project\"]\nproject_name = proj[\"name\"]\nproject_version = proj[\"version\"]\ndep_count = len(proj[\"dependencies\"])"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import tomllib\n\ntoml_text = '''\n[project]\nname = \"agent-helper\"\nversion = \"1.2.0\"\ndependencies = [\"httpx\", \"pydantic\"]\n'''\n\ncfg = tomllib.loads(toml_text)\nproj = cfg[\"project\"]\nproject_name = proj[\"name\"]\nproject_version = proj[\"version\"]\ndep_count = len(proj[\"dependencies\"])\n\nprint(project_name, project_version, \"依赖数：\", dep_count)"
+    }
+  ],
+  "solutionCode": "import tomllib\n\ntoml_text = '''\n[project]\nname = \"agent-helper\"\nversion = \"1.2.0\"\ndependencies = [\"httpx\", \"pydantic\"]\n'''\n\ncfg = tomllib.loads(toml_text)\nproj = cfg[\"project\"]\nproject_name = proj[\"name\"]\nproject_version = proj[\"version\"]\ndep_count = len(proj[\"dependencies\"])\n\nprint(project_name, project_version, \"依赖数：\", dep_count)",
+  "testCases": [
+    {
+      "id": "tc-toml-meta",
+      "title": "成功解析项目名 agent-helper 与版本 1.2.0",
+      "assertCode": "assert _user_ns['project_name'] == 'agent-helper'\nassert _user_ns['project_version'] == '1.2.0'",
+      "failHint": "使用 cfg = tomllib.loads(toml_text) 并读取 cfg['project']。"
+    },
+    {
+      "id": "tc-toml-deps",
+      "title": "正确统计 dependencies 依赖数为 2",
+      "assertCode": "assert _user_ns['dep_count'] == 2",
+      "failHint": "使用 len(proj['dependencies']) 计算依赖数量。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "项目配置护照",
+    "equipmentDesc": "看懂现代 Python 工程根目录配置，不再迷路！"
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "id": "ch1-08",
+  "chapterId": "chapter-08",
+  "order": 8,
+  "track": "main",
+  "title": "【实战 2】记账本 v1：列表套字典与分组汇总",
+  "subtitle": "掌握工程中最常见的“列表套字典”表格，实现按类别求和与找最贵账单",
+  "knowledgeTags": [
+    "列表套字典黄金结构",
+    "字典 .get() 分组累加",
+    "打擂台算法找最值"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "今天的部门账单有 3 笔，我想让阿智自动按类别算出“学习花了多少、餐饮花了多少”，顺便揪出最贵的那一笔！"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "这不就是数据库里的多行多列表格吗？用外层列表装行、内层字典装字段名！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "bingo！再配上老程序员最爱的一行分组求和公式 `totals[cat] = totals.get(cat, 0.0) + money`，直接起飞！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "“列表套字典” `[{\"字段\": 值}, ...]` 是表达多行表格的黄金结构；按类别求和时，用 `cat_totals[cat] = cat_totals.get(cat, 0.0) + money` 可自动初始化并累加；找最值采用“打擂台法”。",
+    "analogy": "打擂台就像选拔拳王：先让第 0 号账单站上擂台当擂主，后面的账单逐一上台比金额，谁更贵谁就替换掉当前擂主，一圈比完留在台上的就是最贵账单！",
+    "exampleCode": "daily_bills = [\n    {\"title\": \"买测试用书\", \"category\": \"学习\", \"amount\": 68.0},\n    {\"title\": \"团队咖啡\",   \"category\": \"餐饮\", \"amount\": 45.0},\n    {\"title\": \"云主机续费\", \"category\": \"学习\", \"amount\": 120.0}\n]\ncat_totals = {}\nmax_bill = daily_bills[0]\nfor bill in daily_bills:\n    cat = bill[\"category\"]\n    money = bill[\"amount\"]\n    cat_totals[cat] = cat_totals.get(cat, 0.0) + money\n    if money > max_bill[\"amount\"]:\n        max_bill = bill\nprint(\"📊 按类别汇总开销：\", cat_totals)\nprint(f\"🏆 单笔最贵开销是：【{max_bill['title']}】花了 ¥{max_bill['amount']:.2f}\")",
+    "exampleExplanation": "第一次遇到 `\"学习\"` 时 `.get(\"学习\", 0.0)` 返回 `0.0`，加上 `68.0` 存回；第二次遇到 `\"学习\"` 时取出 `68.0` 再加 `120.0` 得到 `188.0`。"
+  },
+  "starterCode": "# 🎯 第 8 关任务：按类别汇总账单，并找出单笔最贵开销\ndaily_bills = [\n    {\"title\": \"买测试用书\", \"category\": \"学习\", \"amount\": 68.0},\n    {\"title\": \"团队咖啡\",   \"category\": \"餐饮\", \"amount\": 45.0},\n    {\"title\": \"云主机续费\", \"category\": \"学习\", \"amount\": 120.0}\n]\n\ncat_totals = {}\nmax_bill = daily_bills[0]\n\nfor bill in daily_bills:\n    cat = bill[\"category\"]\n    money = bill[\"amount\"]\n    # TODO 1：使用 cat_totals.get(cat, 0.0) + money 按类别累加\n    \n    # TODO 2：如果 money > max_bill[\"amount\"]，更新 max_bill 为当前 bill\n    \nprint(\"📊 按类别汇总开销：\", cat_totals)\nprint(f\"🏆 单笔最贵开销是：【{max_bill['title']}】花了 ¥{max_bill['amount']:.2f}\")\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "循环体里只需要补 3 行：一行更新 `cat_totals[cat]`，两行 `if money > max_bill[\"amount\"]: max_bill = bill`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "for bill in daily_bills:\n    cat = bill[\"category\"]\n    money = bill[\"amount\"]\n    cat_totals[cat] = cat_totals.get(cat, 0.0) + money\n    if money > max_bill[\"amount\"]:\n        max_bill = bill"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "daily_bills = [\n    {\"title\": \"买测试用书\", \"category\": \"学习\", \"amount\": 68.0},\n    {\"title\": \"团队咖啡\",   \"category\": \"餐饮\", \"amount\": 45.0},\n    {\"title\": \"云主机续费\", \"category\": \"学习\", \"amount\": 120.0}\n]\n\ncat_totals = {}\nmax_bill = daily_bills[0]\n\nfor bill in daily_bills:\n    cat = bill[\"category\"]\n    money = bill[\"amount\"]\n    cat_totals[cat] = cat_totals.get(cat, 0.0) + money\n    if money > max_bill[\"amount\"]:\n        max_bill = bill\n\nprint(\"📊 按类别汇总开销：\", cat_totals)\nprint(f\"🏆 单笔最贵开销是：【{max_bill['title']}】花了 ¥{max_bill['amount']:.2f}\")"
+    }
+  ],
+  "solutionCode": "daily_bills = [\n    {\"title\": \"买测试用书\", \"category\": \"学习\", \"amount\": 68.0},\n    {\"title\": \"团队咖啡\",   \"category\": \"餐饮\", \"amount\": 45.0},\n    {\"title\": \"云主机续费\", \"category\": \"学习\", \"amount\": 120.0}\n]\n\ncat_totals = {}\nmax_bill = daily_bills[0]\n\nfor bill in daily_bills:\n    cat = bill[\"category\"]\n    money = bill[\"amount\"]\n    cat_totals[cat] = cat_totals.get(cat, 0.0) + money\n    if money > max_bill[\"amount\"]:\n        max_bill = bill\n\nprint(\"📊 按类别汇总开销：\", cat_totals)\nprint(f\"🏆 单笔最贵开销是：【{max_bill['title']}】花了 ¥{max_bill['amount']:.2f}\")",
+  "testCases": [
+    {
+      "id": "tc-cat-totals",
+      "title": "按类别汇总金额正确（学习 188.0，餐饮 45.0）",
+      "assertCode": "assert _user_ns.get('cat_totals', {}).get('学习') == 188.0, f'学习类汇总应为 188.0，实际为 {_user_ns.get(\"cat_totals\")}'\nassert _user_ns.get('cat_totals', {}).get('餐饮') == 45.0, f'餐饮类汇总应为 45.0，实际为 {_user_ns.get(\"cat_totals\")}'",
+      "failHint": "使用 cat_totals[cat] = cat_totals.get(cat, 0.0) + money 进行分组累加。"
+    },
+    {
+      "id": "tc-max-bill",
+      "title": "正确找出最贵账单「云主机续费」¥120.00",
+      "assertCode": "assert _user_ns.get('max_bill', {}).get('title') == '云主机续费', 'max_bill 应为云主机续费'\nassert '云主机续费' in _captured_stdout and '120.00' in _captured_stdout, '输出中需包含 云主机续费 和 120.00'",
+      "failHint": "检查 if money > max_bill[\"amount\"]: 是否把 max_bill 更新为了 bill。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "账单汇总仪",
+    "equipmentDesc": "阿智已能读懂“列表套字典”业务报表，一键分组统计并找出最大值！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "“列表套字典”是业务数据和 API 返回最常见的结构，像 Excel 表。"
+    },
+    {
+      "line": 2,
+      "plain": "第 1 行记录：学习类 68 元。"
+    },
+    {
+      "line": 3,
+      "plain": "第 2 行记录：餐饮类 45 元。"
+    },
+    {
+      "line": 4,
+      "plain": "第 3 行记录：学习类 120 元。"
+    },
+    {
+      "line": 5,
+      "plain": "记录列表收尾。"
+    },
+    {
+      "line": 6,
+      "plain": "准备一个空字典 cat_totals，用来按类别装累计金额。"
+    },
+    {
+      "line": 7,
+      "plain": "先假设第 1 笔是最贵的账单，后面边遍历边比大小。"
+    },
+    {
+      "line": 8,
+      "plain": "逐笔遍历每一条账单。"
+    },
+    {
+      "line": 9,
+      "plain": "取出当前账单的分类名。"
+    },
+    {
+      "line": 10,
+      "plain": "取出当前账单的金额。"
+    },
+    {
+      "line": 11,
+      "plain": "经典汇总写法：没出现过的分类先当 0.0，再加上本笔金额！"
+    },
+    {
+      "line": 12,
+      "plain": "如果这笔比目前记下的最贵账单还要贵……"
+    },
+    {
+      "line": 13,
+      "plain": "就立刻更新“最贵账单冠军”为这一笔。"
+    },
+    {
+      "line": 14,
+      "plain": "打印按类别汇总好的开销字典。"
+    },
+    {
+      "line": 15,
+      "plain": "打印最贵那笔开销的标题和两位小数金额。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "创建装着 3 笔日常开销的列表套字典。"
+    },
+    {
+      "line": 2,
+      "plain": "第 1 笔：买测试用书（学习，68 元）。"
+    },
+    {
+      "line": 3,
+      "plain": "第 2 笔：团队咖啡（餐饮，45 元）。"
+    },
+    {
+      "line": 4,
+      "plain": "第 3 笔：云主机续费（学习，120 元）。"
+    },
+    {
+      "line": 5,
+      "plain": "结束账单列表。"
+    },
+    {
+      "line": 7,
+      "plain": "初始化分组汇总字典 cat_totals。"
+    },
+    {
+      "line": 8,
+      "plain": "先拿第 1 笔当作当前最贵账单基准。"
+    },
+    {
+      "line": 10,
+      "plain": "循环读取每一笔账单。"
+    },
+    {
+      "line": 11,
+      "plain": "取出分类字段。"
+    },
+    {
+      "line": 12,
+      "plain": "取出金额字段。"
+    },
+    {
+      "line": 13,
+      "plain": "用 .get(cat, 0.0) 避免首次出现某分类时报错，直接累加。"
+    },
+    {
+      "line": 14,
+      "plain": "对比当前金额是否刷新了最大值记录。"
+    },
+    {
+      "line": 15,
+      "plain": "刷新 max_bill。"
+    },
+    {
+      "line": 17,
+      "plain": "输出最终按分类汇总的结果。"
+    },
+    {
+      "line": 18,
+      "plain": "输出单笔最贵账单详情。"
+    }
+  ]
+}

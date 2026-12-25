@@ -1,0 +1,69 @@
+{
+  "id": "ch2-05",
+  "chapterId": "continent-2",
+  "order": 21,
+  "track": "main",
+  "title": "【14】正则表达式：re 抽取错误码与手机号脱敏",
+  "subtitle": "用 re.findall 提取日志错误码，用 re.sub 把敏感手机号打码",
+  "knowledgeTags": [
+    "re.findall 批量抽取",
+    "re.sub 正则替换脱敏",
+    "原始字符串 r\"...\""
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "这坨线上客服日志里混着 ERR_40012 这种错误码，还有用户手机号！发给大模型前必须把手机号脱敏掉！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "上正则表达式 `re`！记住给正则模板前面加 `r` 前缀，找东西用 `findall`，打码替换用 `sub`！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`re.findall(模式, 文本)` 找出所有匹配片段组成列表；`re.sub(模式, 新文字, 文本)` 批量替换敏感内容。模板字符串前加 `r`（raw string）避免反斜杠被转义。",
+    "analogy": "正则表达式就像一份“高级寻人启事”：`ERR_\\d{5}` 是“找 ERR_ 后面跟 5 个数字的人”，找到后 `findall` 全点名，`sub` 直接贴上马赛克！",
+    "exampleCode": "import re\ntext = \"报错 ERR_40012，联系 13812345678\"\nerrors = re.findall(r\"ERR_\\d+\", text)\nmasked = re.sub(r\"1\\d{10}\", \"[已脱敏手机号]\", text)\nprint(errors, masked)",
+    "exampleExplanation": "`\\d` 代表任意数字 0~9，`+` 代表 1 个或多个，`{10}` 代表正好 10 个。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 5 关（主线）：抽取日志错误码并对手机号脱敏\nimport re\n\nlog_text = \"用户 13812345678 触发 ERR_40012，客服 13987654321 复现 ERR_50003\"\n\n# TODO 1：用 re.findall 提取所有 ERR_ 开头的错误码（如 ERR_40012）\nerror_codes = []\n\n# TODO 2：用 re.sub 把 11 位手机号（1 开头 + 10 位数字）替换为 \"[PHONE]\"\nmasked_text = \"\"\n\nprint(\"错误码：\", error_codes)\nprint(\"脱敏后：\", masked_text)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "错误码模式：`r\"ERR_\\d+\"`；11 位手机号模式：`r\"1\\d{10}\"`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "error_codes = re.findall(r\"ERR_\\d+\", log_text)\nmasked_text = re.sub(r\"1\\d{10}\", \"[PHONE]\", log_text)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import re\n\nlog_text = \"用户 13812345678 触发 ERR_40012，客服 13987654321 复现 ERR_50003\"\nerror_codes = re.findall(r\"ERR_\\d+\", log_text)\nmasked_text = re.sub(r\"1\\d{10}\", \"[PHONE]\", log_text)\n\nprint(\"错误码：\", error_codes)\nprint(\"脱敏后：\", masked_text)"
+    }
+  ],
+  "solutionCode": "import re\n\nlog_text = \"用户 13812345678 触发 ERR_40012，客服 13987654321 复现 ERR_50003\"\nerror_codes = re.findall(r\"ERR_\\d+\", log_text)\nmasked_text = re.sub(r\"1\\d{10}\", \"[PHONE]\", log_text)\n\nprint(\"错误码：\", error_codes)\nprint(\"脱敏后：\", masked_text)",
+  "testCases": [
+    {
+      "id": "tc-find-errors",
+      "title": "成功提取两个错误码 ERR_40012 与 ERR_50003",
+      "assertCode": "codes = _user_ns['error_codes']\nassert codes == ['ERR_40012', 'ERR_50003'], f'实际为 {codes}'",
+      "failHint": "使用 re.findall(r\"ERR_\\d+\", log_text)。"
+    },
+    {
+      "id": "tc-mask-phone",
+      "title": "日志中的手机号已全部脱敏为 [PHONE]",
+      "assertCode": "masked = _user_ns['masked_text']\nassert '13812345678' not in masked and '13987654321' not in masked, '仍有未脱敏手机号'\nassert masked.count('[PHONE]') == 2, f'期望 2 个 [PHONE]，实际：{masked}'",
+      "failHint": "使用 re.sub(r\"1\\d{10}\", \"[PHONE]\", log_text)。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "正则寻人雷达",
+    "equipmentDesc": "日志提取与隐私脱敏一把梭！"
+  }
+}

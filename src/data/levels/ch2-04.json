@@ -1,0 +1,69 @@
+{
+  "id": "ch2-04",
+  "chapterId": "continent-2",
+  "order": 20,
+  "track": "side",
+  "title": "【13】锁与共享状态：用 threading.Lock 防扣重",
+  "subtitle": "在浏览器单线程沙箱中用 Lock 保护共享余额/计数器，避免并发竞态丢数据",
+  "knowledgeTags": [
+    "竞态条件与临界区",
+    "threading.Lock 上下文锁",
+    "GIL 与安全共享状态"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "压测报告说：两个请求同时扣减 100 次库存，结果只扣了 83 次，剩下的全被“覆盖写”吞掉了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "浏览器 Pyodide 是单线程 WASM，不支持真起 Thread().start()，但核心防并发神器 `with lock:` 完全可以练！给修改共享状态的地方上把锁！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "多个任务读写同一个共享状态时，必须把“读→改→写”放进 `with self.lock:` 临界区，确保同一时刻只有一个任务能改值。浏览器 Pyodide 沙箱中不启动系统线程，我们用纯类逻辑演示加锁保护。",
+    "analogy": "就像洗手间门锁：谁先进去谁反锁 `with self.lock:`，办完出来自动解锁；没锁的话两个人同时推门修改账本，账肯定算乱！",
+    "exampleCode": "import threading\n\nclass SafeCounter:\n    def __init__(self):\n        self.value = 0\n        self.lock = threading.Lock()\n\n    def add(self, n: int) -> int:\n        with self.lock:\n            self.value += n\n            return self.value",
+    "exampleExplanation": "使用 `with self.lock:` 即使中间抛出异常也会自动释放锁，绝不会死锁。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 4 关（支线）：用 threading.Lock 保护共享库存计数器\nimport threading\n\nclass SafeStock:\n    def __init__(self, initial: int):\n        self.stock = initial\n        self.lock = threading.Lock()\n        self.lock_used_count = 0\n\n    def deduct(self, amount: int) -> bool:\n        # TODO：使用 with self.lock: 保护扣减逻辑\n        # 扣减时 self.lock_used_count += 1；若 self.stock >= amount 则扣除并返回 True，否则返回 False\n        pass\n\nstore = SafeStock(10)\nresults = [store.deduct(4), store.deduct(4), store.deduct(4)]\nprint(\"扣减结果：\", results, \"剩余库存：\", store.stock)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `deduct` 内先写 `with self.lock:`，然后统计 `self.lock_used_count += 1`，再判断 `if self.stock >= amount:` 执行扣减。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "with self.lock:\n    self.lock_used_count += 1\n    if self.stock >= amount:\n        self.stock -= amount\n        return True\n    return False"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import threading\n\nclass SafeStock:\n    def __init__(self, initial: int):\n        self.stock = initial\n        self.lock = threading.Lock()\n        self.lock_used_count = 0\n\n    def deduct(self, amount: int) -> bool:\n        with self.lock:\n            self.lock_used_count += 1\n            if self.stock >= amount:\n                self.stock -= amount\n                return True\n            return False\n\nstore = SafeStock(10)\nresults = [store.deduct(4), store.deduct(4), store.deduct(4)]\nprint(\"扣减结果：\", results, \"剩余库存：\", store.stock)"
+    }
+  ],
+  "solutionCode": "import threading\n\nclass SafeStock:\n    def __init__(self, initial: int):\n        self.stock = initial\n        self.lock = threading.Lock()\n        self.lock_used_count = 0\n\n    def deduct(self, amount: int) -> bool:\n        with self.lock:\n            self.lock_used_count += 1\n            if self.stock >= amount:\n                self.stock -= amount\n                return True\n            return False\n\nstore = SafeStock(10)\nresults = [store.deduct(4), store.deduct(4), store.deduct(4)]\nprint(\"扣减结果：\", results, \"剩余库存：\", store.stock)",
+  "testCases": [
+    {
+      "id": "tc-deduct-results",
+      "title": "库存扣减不超卖：10 扣 3 次 4 得到 [True, True, False] 余 2",
+      "assertCode": "s = _user_ns['store']\nr = _user_ns['results']\nassert r == [True, True, False], f'期望 [True, True, False]，实际为 {r}'\nassert s.stock == 2, f'剩余库存期望 2，实际为 {s.stock}'",
+      "failHint": "仅在 self.stock >= amount 时扣减并返回 True，否则返回 False。"
+    },
+    {
+      "id": "tc-lock-guard",
+      "title": "每次扣减都经过锁保护且未遗留死锁",
+      "assertCode": "s = _user_ns['store']\nassert s.lock_used_count == 3, f'lock_used_count 期望 3，实际为 {s.lock_used_count}'\nacquired = s.lock.acquire(blocking=False)\nassert acquired, '锁未被正常释放！'\ns.lock.release()",
+      "failHint": "使用 with self.lock: 确保进入临界区并自动释放锁。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "线程安全门锁",
+    "equipmentDesc": "掌握临界区加锁模式，彻底杜绝超卖与覆盖写 Bug！"
+  }
+}

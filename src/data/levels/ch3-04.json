@@ -1,0 +1,69 @@
+{
+  "id": "ch3-04",
+  "chapterId": "continent-3",
+  "order": 33,
+  "track": "main",
+  "title": "【26】日志 logging：告别满屏 print 调试",
+  "subtitle": "配置日志级别与输出格式，让 INFO/WARNING/ERROR 分层清晰可查",
+  "knowledgeTags": [
+    "DEBUG/INFO/WARNING/ERROR",
+    "logging.Formatter 格式化",
+    "级别过滤控噪"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "线上服务一天吐 10 万条 print，想找一条 ERROR 报错像大海捞针！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "把 print 升级成正经的 `logging`！设定级别开关（如 `WARNING`），琐碎的调试信息自动静音，只留关键警报！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "Python `logging` 将日志分为 `DEBUG < INFO < WARNING < ERROR < CRITICAL` 五个等级。设定 logger 级别后，低于该级别的日志会自动被忽略。",
+    "analogy": "就像微信群通知级别：`DEBUG` 是每句闲聊，`WARNING` 是 @所有人，`ERROR` 是紧急撤回通知——上线时开免打扰，只看重要消息！",
+    "exampleCode": "import io, logging\nbuf = io.StringIO()\nhandler = logging.StreamHandler(buf)\nhandler.setFormatter(logging.Formatter(\"[%(levelname)s] %(message)s\"))\nlogger = logging.getLogger(\"demo\")\nlogger.setLevel(logging.WARNING)",
+    "exampleExplanation": "用 `io.StringIO()` 作为测试接收器，就能在内存里直接验证日志输出内容。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 4 关（主线）：配置分级 logging 并过滤低级别日志\nimport io\nimport logging\n\nlog_stream = io.StringIO()\nlogger = logging.getLogger(\"agent_quest_ch304\")\nlogger.handlers.clear()\nlogger.propagate = False\n\n# TODO 1：把 logger 级别设为 logging.WARNING\nlogger.setLevel(logging.DEBUG)\n\nhandler = logging.StreamHandler(log_stream)\n# TODO 2：设置格式为 \"[%(levelname)s] %(message)s\"\nhandler.setFormatter(logging.Formatter(\"%(message)s\"))\nlogger.addHandler(handler)\n\nlogger.debug(\"调试细节\")\nlogger.info(\"普通心跳\")\nlogger.warning(\"额度接近上限\")\nlogger.error(\"接口超时\")\n\nlog_output = log_stream.getvalue()\nprint(log_output)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "改两处：`logger.setLevel(logging.WARNING)` 和 `logging.Formatter(\"[%(levelname)s] %(message)s\")`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "logger.setLevel(logging.WARNING)\nhandler.setFormatter(logging.Formatter(\"[%(levelname)s] %(message)s\"))"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "import io\nimport logging\n\nlog_stream = io.StringIO()\nlogger = logging.getLogger(\"agent_quest_ch304\")\nlogger.handlers.clear()\nlogger.propagate = False\nlogger.setLevel(logging.WARNING)\n\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"[%(levelname)s] %(message)s\"))\nlogger.addHandler(handler)\n\nlogger.debug(\"调试细节\")\nlogger.info(\"普通心跳\")\nlogger.warning(\"额度接近上限\")\nlogger.error(\"接口超时\")\n\nlog_output = log_stream.getvalue()\nprint(log_output)"
+    }
+  ],
+  "solutionCode": "import io\nimport logging\n\nlog_stream = io.StringIO()\nlogger = logging.getLogger(\"agent_quest_ch304\")\nlogger.handlers.clear()\nlogger.propagate = False\nlogger.setLevel(logging.WARNING)\n\nhandler = logging.StreamHandler(log_stream)\nhandler.setFormatter(logging.Formatter(\"[%(levelname)s] %(message)s\"))\nlogger.addHandler(handler)\n\nlogger.debug(\"调试细节\")\nlogger.info(\"普通心跳\")\nlogger.warning(\"额度接近上限\")\nlogger.error(\"接口超时\")\n\nlog_output = log_stream.getvalue()\nprint(log_output)",
+  "testCases": [
+    {
+      "id": "tc-log-filter",
+      "title": "低级别 DEBUG 与 INFO 已被过滤掉",
+      "assertCode": "out = _user_ns['log_output']\nassert '调试细节' not in out and '普通心跳' not in out, f'低级别日志未被过滤：{out}'",
+      "failHint": "把 logger.setLevel 改为 logging.WARNING。"
+    },
+    {
+      "id": "tc-log-format",
+      "title": "保留 WARNING/ERROR 且包含 [级别] 前缀",
+      "assertCode": "out = _user_ns['log_output']\nassert '[WARNING] 额度接近上限' in out\nassert '[ERROR] 接口超时' in out",
+      "failHint": "把 Formatter 改为 \"[%(levelname)s] %(message)s\"。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "分级日志降噪耳机",
+    "equipmentDesc": "上线排查不再大海捞针，重要告警一目了然！"
+  }
+}

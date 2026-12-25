@@ -1,0 +1,69 @@
+{
+  "id": "ch3-06",
+  "chapterId": "continent-3",
+  "order": 35,
+  "track": "treasure",
+  "title": "【28】三条出路复盘：技能标签匹配推荐",
+  "subtitle": "用集合交集 len(a & b) 为玩家推荐最契合的 Python 进阶路线",
+  "knowledgeTags": [
+    "集合交集算重合度",
+    "max(..., key=...) 找最优",
+    "三大工程发展路线"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "学完工程化篇，数据/AI、Web 后端、自动化运维三条路我都想走，该怎么选？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用刚学的集合交集写个路线推荐器！哪条路的技能标签和你重合最多，就先冲哪条！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "用集合 `set(a) & set(b)` 计算技能重合数量，再配合 `max(路线字典, key=函数)` 一行找出匹配度最高的职业路线。",
+    "analogy": "就像职业性格匹配雷达：把你的技能卡片和三条路线的卡片叠在一起，重叠最厚的那一叠就是你的本命赛道！",
+    "exampleCode": "score = len(set(my_skills) & set(track_skills))\nbest = max(tracks.keys(), key=lambda k: len(set(my_skills) & set(tracks[k])))",
+    "exampleExplanation": "`&` 是集合交集运算符，比双层 `for` 循环快且简洁得多。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 6 关（藏宝）：编写 Python 发展路线匹配推荐器\nTRACKS = {\n    \"数据/AI\": {\"pandas\", \"prompt\", \"eval\", \"rag\"},\n    \"Web后端\": {\"fastapi\", \"sql\", \"auth\", \"docker\"},\n    \"自动化运维\": {\"cli\", \"linux\", \"monitor\", \"docker\"},\n}\n\ndef recommend_track(skills: list[str]) -> str:\n    # TODO：用集合交集计算 skills 与每个路线的重合数，返回重合度最高的路线名\n    pass\n\nbest = recommend_track([\"prompt\", \"rag\", \"sql\", \"eval\"])\nprint(\"最契合路线：\", best)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先把 `skills` 转成集合 `s = set(skills)`，再用 `max(TRACKS, key=lambda name: len(s & TRACKS[name]))`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "skill_set = set(skills)\nreturn max(TRACKS, key=lambda name: len(skill_set & TRACKS[name]))"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "TRACKS = {\n    \"数据/AI\": {\"pandas\", \"prompt\", \"eval\", \"rag\"},\n    \"Web后端\": {\"fastapi\", \"sql\", \"auth\", \"docker\"},\n    \"自动化运维\": {\"cli\", \"linux\", \"monitor\", \"docker\"},\n}\n\ndef recommend_track(skills: list[str]) -> str:\n    skill_set = set(skills)\n    return max(TRACKS, key=lambda name: len(skill_set & TRACKS[name]))\n\nbest = recommend_track([\"prompt\", \"rag\", \"sql\", \"eval\"])\nprint(\"最契合路线：\", best)"
+    }
+  ],
+  "solutionCode": "TRACKS = {\n    \"数据/AI\": {\"pandas\", \"prompt\", \"eval\", \"rag\"},\n    \"Web后端\": {\"fastapi\", \"sql\", \"auth\", \"docker\"},\n    \"自动化运维\": {\"cli\", \"linux\", \"monitor\", \"docker\"},\n}\n\ndef recommend_track(skills: list[str]) -> str:\n    skill_set = set(skills)\n    return max(TRACKS, key=lambda name: len(skill_set & TRACKS[name]))\n\nbest = recommend_track([\"prompt\", \"rag\", \"sql\", \"eval\"])\nprint(\"最契合路线：\", best)",
+  "testCases": [
+    {
+      "id": "tc-track-ai",
+      "title": "包含 prompt/rag/eval 时推荐「数据/AI」",
+      "assertCode": "assert _user_ns['best'] == '数据/AI'",
+      "failHint": "使用集合交集 len(set(skills) & TRACKS[name]) 评分。"
+    },
+    {
+      "id": "tc-track-ops",
+      "title": "包含 cli/linux/monitor 时推荐「自动化运维」",
+      "assertCode": "assert _user_ns['recommend_track'](['cli', 'linux', 'monitor']) == '自动化运维'",
+      "failHint": "用 max(TRACKS, key=...) 返回最高分路线名。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "职业路线罗盘",
+    "equipmentDesc": "工程化篇收官！下一站进军网络采集与解析！"
+  }
+}

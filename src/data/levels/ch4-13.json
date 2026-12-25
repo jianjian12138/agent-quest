@@ -1,0 +1,69 @@
+{
+  "id": "ch4-13",
+  "chapterId": "continent-4",
+  "order": 54,
+  "track": "treasure",
+  "title": "【数据07】多表拼接 merge：订单表关联用户表",
+  "subtitle": "按 user_id 主键实现左连接（Left Join），优雅处理查无此人情况",
+  "knowledgeTags": [
+    "字典建主键索引",
+    "左连接 Left Join 思想",
+    "未知外键兜底 \"未知用户\""
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "订单表里只有 `user_id`，用户名在另一张用户表里！怎么把两张表严丝合缝拼在一起？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "先把用户表做成 `{id: name}` 字典索引，再给每条订单查一次名字——这就是 Pandas `merge(how='left')` 的本质！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "实现左连接只需两步：① 用字典推导式 `user_map = {u[\"id\"]: u[\"name\"] for u in users}` 建索引；② 遍历订单用 `user_map.get(o[\"user_id\"], \"未知用户\")` 拼接。",
+    "analogy": "就像查通讯录：先按号码把名字抄成速查表，再逐条给订单贴上收件人姓名贴纸！",
+    "exampleCode": "user_map = {u[\"id\"]: u[\"name\"] for u in users}\njoined = [{**o, \"user_name\": user_map.get(o[\"user_id\"], \"未知用户\")} for o in orders]",
+    "exampleExplanation": "`{**o, ...}` 会创建一个新字典，不破坏原始订单数据。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 13 关（藏宝）：按 user_id 左连接订单表与用户表\nusers = [{\"id\": \"u1\", \"name\": \"林小满\"}, {\"id\": \"u2\", \"name\": \"陈大锤\"}]\norders = [\n    {\"order_id\": \"O1\", \"user_id\": \"u1\", \"amount\": 99},\n    {\"order_id\": \"O2\", \"user_id\": \"u9\", \"amount\": 50},\n]\n\ndef left_join(orders: list[dict], users: list[dict]) -> list[dict]:\n    # TODO：建立 user_map，并为每条订单追加 \"user_name\"（找不到时用 \"未知用户\"）\n    return []\n\nmerged = left_join(orders, users)\nprint(\"关联结果：\", merged)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "先写 `user_map = {u[\"id\"]: u[\"name\"] for u in users}`，再用 `{**o, \"user_name\": user_map.get(o[\"user_id\"], \"未知用户\")}`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "user_map = {u[\"id\"]: u[\"name\"] for u in users}\nreturn [{**o, \"user_name\": user_map.get(o[\"user_id\"], \"未知用户\")} for o in orders]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "users = [{\"id\": \"u1\", \"name\": \"林小满\"}, {\"id\": \"u2\", \"name\": \"陈大锤\"}]\norders = [\n    {\"order_id\": \"O1\", \"user_id\": \"u1\", \"amount\": 99},\n    {\"order_id\": \"O2\", \"user_id\": \"u9\", \"amount\": 50},\n]\n\ndef left_join(orders: list[dict], users: list[dict]) -> list[dict]:\n    user_map = {u[\"id\"]: u[\"name\"] for u in users}\n    return [{**o, \"user_name\": user_map.get(o[\"user_id\"], \"未知用户\")} for o in orders]\n\nmerged = left_join(orders, users)\nprint(\"关联结果：\", merged)"
+    }
+  ],
+  "solutionCode": "users = [{\"id\": \"u1\", \"name\": \"林小满\"}, {\"id\": \"u2\", \"name\": \"陈大锤\"}]\norders = [\n    {\"order_id\": \"O1\", \"user_id\": \"u1\", \"amount\": 99},\n    {\"order_id\": \"O2\", \"user_id\": \"u9\", \"amount\": 50},\n]\n\ndef left_join(orders: list[dict], users: list[dict]) -> list[dict]:\n    user_map = {u[\"id\"]: u[\"name\"] for u in users}\n    return [{**o, \"user_name\": user_map.get(o[\"user_id\"], \"未知用户\")} for o in orders]\n\nmerged = left_join(orders, users)\nprint(\"关联结果：\", merged)",
+  "testCases": [
+    {
+      "id": "tc-join-hit",
+      "title": "O1 成功关联到用户名「林小满」",
+      "assertCode": "assert _user_ns['merged'][0]['user_name'] == '林小满'",
+      "failHint": "建立 user_map 字典索引并使用 .get() 查找。"
+    },
+    {
+      "id": "tc-join-fallback",
+      "title": "查无此人的 O2 优雅兜底为「未知用户」",
+      "assertCode": "assert _user_ns['merged'][1]['user_name'] == '未知用户'",
+      "failHint": "在 .get() 的第二个参数传入默认值 '未知用户'。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "主键拼表胶水",
+    "equipmentDesc": "掌握多表左连接底层原理，查无此人也不报错！"
+  }
+}

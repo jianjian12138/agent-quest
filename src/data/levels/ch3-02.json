@@ -1,0 +1,69 @@
+{
+  "id": "ch3-02",
+  "chapterId": "continent-3",
+  "order": 31,
+  "track": "treasure",
+  "title": "【24】Ruff 思想：写一个超长行代码体检器",
+  "subtitle": "体会静态代码检查（Lint）原理：扫描行尾多余空格与超长代码行",
+  "knowledgeTags": [
+    "Lint 静态检查原理",
+    "逐行枚举 enumerate",
+    "行长度与尾随空格规则"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "团队里有人一行写 150 个字符，还老在行尾留一堆看不见的空格，Code Review 看得眼睛酸！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "Ruff 这类工具干的就是自动化“代码质检”！今天咱们手写一个迷你版体检器，体验一下规则引擎怎么抓毛病！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "静态代码检查（Linter）不需要运行你的程序，而是逐行扫描源码文本，找出违反规范（如超长行、尾随空格）的行号并给出报告。",
+    "analogy": "就像机场的 X 光安检机：不用打开箱子运行里面的机器，扫一遍就能标出哪一行违禁！",
+    "exampleCode": "def lint_lines(lines: list[str], max_len: int = 88) -> list[int]:\n    return [i for i, line in enumerate(lines, start=1) if len(line) > max_len]",
+    "exampleExplanation": "`enumerate(lines, start=1)` 让行号从 1 开始，和编辑器完全一致。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 2 关（藏宝）：手写迷你版 Ruff 代码体检器\ndef mini_lint(code: str, max_len: int = 30) -> list[str]:\n    issues = []\n    # TODO：按行分割 code.splitlines()，使用 enumerate(..., start=1)\n    # 若 len(line) > max_len，追加 f\"L{lineno}:line-too-long\"\n    # 若 line.endswith(\" \")，追加 f\"L{lineno}:trailing-space\"\n    return issues\n\nsample = \"x = 1\\ny = 2   \\nmsg = 'this line is definitely way too long for our tiny rule'\"\nfound = mini_lint(sample, max_len=30)\nprint(\"检查问题：\", found)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "遍历 `for lineno, line in enumerate(code.splitlines(), start=1):`，分别检查 `len(line) > max_len` 和 `line.endswith(\" \")`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "for lineno, line in enumerate(code.splitlines(), start=1):\n    if len(line) > max_len:\n        issues.append(f\"L{lineno}:line-too-long\")\n    if line.endswith(\" \"):\n        issues.append(f\"L{lineno}:trailing-space\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def mini_lint(code: str, max_len: int = 30) -> list[str]:\n    issues = []\n    for lineno, line in enumerate(code.splitlines(), start=1):\n        if len(line) > max_len:\n            issues.append(f\"L{lineno}:line-too-long\")\n        if line.endswith(\" \"):\n            issues.append(f\"L{lineno}:trailing-space\")\n    return issues\n\nsample = \"x = 1\\ny = 2   \\nmsg = 'this line is definitely way too long for our tiny rule'\"\nfound = mini_lint(sample, max_len=30)\nprint(\"检查问题：\", found)"
+    }
+  ],
+  "solutionCode": "def mini_lint(code: str, max_len: int = 30) -> list[str]:\n    issues = []\n    for lineno, line in enumerate(code.splitlines(), start=1):\n        if len(line) > max_len:\n            issues.append(f\"L{lineno}:line-too-long\")\n        if line.endswith(\" \"):\n            issues.append(f\"L{lineno}:trailing-space\")\n    return issues\n\nsample = \"x = 1\\ny = 2   \\nmsg = 'this line is definitely way too long for our tiny rule'\"\nfound = mini_lint(sample, max_len=30)\nprint(\"检查问题：\", found)",
+  "testCases": [
+    {
+      "id": "tc-lint-found",
+      "title": "精准抓出第 2 行尾随空格与第 3 行超长行",
+      "assertCode": "assert _user_ns['found'] == ['L2:trailing-space', 'L3:line-too-long'], f'实际为 {_user_ns[\"found\"]}'",
+      "failHint": "使用 enumerate(code.splitlines(), start=1) 分别判断两个规则。"
+    },
+    {
+      "id": "tc-lint-clean",
+      "title": "干净代码返回空问题列表",
+      "assertCode": "assert _user_ns['mini_lint']('a = 1\\nb = 2') == []",
+      "failHint": "仅在违反规则时追加问题。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "代码质检放大镜",
+    "equipmentDesc": "一眼看穿静态代码检查工具的底层规则原理！"
+  }
+}

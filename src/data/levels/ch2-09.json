@@ -1,0 +1,69 @@
+{
+  "id": "ch2-09",
+  "chapterId": "continent-2",
+  "order": 25,
+  "track": "main",
+  "title": "【18】pathlib：现代化文件路径拼接",
+  "subtitle": "告别易错的字符串斜杠拼接，用 Path 的 / 运算符和后缀属性管理路径",
+  "knowledgeTags": [
+    "Path 对象与 / 拼接",
+    ".name / .stem / .suffix",
+    "跨平台安全路径处理"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "我在 Windows 上用字符串拼路径 `\"logs\\\\\" + name`，一丢到 Linux 服务器直接报找不到文件！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "现代 Python 一律用 `pathlib.Path`！用 `/` 符号拼路径，自动兼容所有操作系统，拿文件名和后缀就像读字典一样轻松！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`from pathlib import Path` 后，用 `Path(\"data\") / \"reports\" / \"daily.csv\"` 拼路径；`.name` 拿到完整文件名，`.stem` 拿主文件名，`.suffix` 拿扩展名（含点号）。",
+    "analogy": "字符串拼路径像手工拧螺丝容易错扣，`Path` 是带卡扣的乐高积木，`文件夹 / 文件名` 一咔哒就严丝合缝！",
+    "exampleCode": "from pathlib import Path\np = Path(\"logs\") / \"2026\" / \"app_error.log\"\nprint(p.name, p.stem, p.suffix)\nprint(p.with_suffix(\".json\"))",
+    "exampleExplanation": "`with_suffix(\".json\")` 可以一键把 `.log` 换成 `.json` 输出路径。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 9 关（主线）：用 pathlib 构造报告路径并提取元信息\nfrom pathlib import Path\n\nbase_dir = Path(\"workspace\")\n# TODO 1：用 / 运算符拼接出 workspace/reports/agent_eval.json\nreport_path = None\n\n# TODO 2：提取主文件名 stem 与扩展名 suffix，以及换成 .md 的路径\nfile_stem = \"\"\nfile_suffix = \"\"\nmarkdown_path = None\n\nprint(\"路径：\", report_path, \"| 主名：\", file_stem, \"| 后缀：\", file_suffix, \"| MD：\", markdown_path)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "`base_dir / \"reports\" / \"agent_eval.json\"`，再读取 `.stem`、`.suffix` 和 `.with_suffix(\".md\")`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "report_path = base_dir / \"reports\" / \"agent_eval.json\"\nfile_stem = report_path.stem\nfile_suffix = report_path.suffix\nmarkdown_path = report_path.with_suffix(\".md\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from pathlib import Path\n\nbase_dir = Path(\"workspace\")\nreport_path = base_dir / \"reports\" / \"agent_eval.json\"\nfile_stem = report_path.stem\nfile_suffix = report_path.suffix\nmarkdown_path = report_path.with_suffix(\".md\")\n\nprint(\"路径：\", report_path, \"| 主名：\", file_stem, \"| 后缀：\", file_suffix, \"| MD：\", markdown_path)"
+    }
+  ],
+  "solutionCode": "from pathlib import Path\n\nbase_dir = Path(\"workspace\")\nreport_path = base_dir / \"reports\" / \"agent_eval.json\"\nfile_stem = report_path.stem\nfile_suffix = report_path.suffix\nmarkdown_path = report_path.with_suffix(\".md\")\n\nprint(\"路径：\", report_path, \"| 主名：\", file_stem, \"| 后缀：\", file_suffix, \"| MD：\", markdown_path)",
+  "testCases": [
+    {
+      "id": "tc-path-join",
+      "title": "report_path 正确拼接为 Path('workspace/reports/agent_eval.json')",
+      "assertCode": "from pathlib import Path\np = _user_ns['report_path']\nassert isinstance(p, Path), 'report_path 必须是 Path 对象'\nassert p.as_posix() == 'workspace/reports/agent_eval.json', f'实际为 {p}'",
+      "failHint": "使用 base_dir / 'reports' / 'agent_eval.json'。"
+    },
+    {
+      "id": "tc-path-meta",
+      "title": "正确提取 stem、suffix 与 .md 替换路径",
+      "assertCode": "assert _user_ns['file_stem'] == 'agent_eval'\nassert _user_ns['file_suffix'] == '.json'\nassert _user_ns['markdown_path'].as_posix() == 'workspace/reports/agent_eval.md'",
+      "failHint": "使用 .stem、.suffix 和 .with_suffix('.md')。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "跨平台路径积木",
+    "equipmentDesc": "从此告别斜杠报错，优雅管理知识库与报告文件！"
+  }
+}

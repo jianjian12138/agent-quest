@@ -1,0 +1,69 @@
+{
+  "id": "ch4-12",
+  "chapterId": "continent-4",
+  "order": 53,
+  "track": "main",
+  "title": "【数据06】分组汇总 groupby：统计各分类销售额",
+  "subtitle": "用 collections.defaultdict 实现纯 Python 版 groupby 与透视汇总",
+  "knowledgeTags": [
+    "defaultdict(float) 分组",
+    "groupby 聚合汇总思维",
+    "按分类输出透视字典"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "老板想按品类看每个部门到底贡献了多少钱，不要总表，我要一张分组汇总表！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用 `defaultdict(float)` 三行写出 Pandas 的 `groupby().sum()`！不用写繁琐的 `if key not in d:` 了！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`collections.defaultdict(float)` 会在键首次出现时自动初始化为 `0.0`，直接 `totals[cat] += amount` 即可完成分组求和。",
+    "analogy": "就像按部门摆好几个自动清零的存钱罐：每来一笔订单看一眼标签，直接投进对应部门的罐子里！",
+    "exampleCode": "from collections import defaultdict\ntotals = defaultdict(float)\nfor r in rows:\n    totals[r[\"cat\"]] += r[\"amount\"]",
+    "exampleExplanation": "最后用 `dict(totals)` 转回普通字典，方便 JSON 序列化和打印。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 12 关（主线）：实现纯 Python 版 groupby().sum()\nfrom collections import defaultdict\n\nsales = [\n    {\"cat\": \"AI\", \"amount\": 120},\n    {\"cat\": \"Python\", \"amount\": 80},\n    {\"cat\": \"AI\", \"amount\": 180},\n    {\"cat\": \"QA\", \"amount\": 50},\n    {\"cat\": \"Python\", \"amount\": 70},\n]\n\ndef group_sum(rows: list[dict]) -> dict:\n    # TODO：按 cat 分组累加 amount，返回普通字典 dict(...)\n    return {}\n\ncat_totals = group_sum(sales)\nprint(\"各品类销售额：\", cat_totals)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "创建 `totals = defaultdict(float)`，遍历 `for r in rows: totals[r[\"cat\"]] += r[\"amount\"]`，最后 `return dict(totals)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "totals = defaultdict(float)\nfor r in rows:\n    totals[r[\"cat\"]] += r[\"amount\"]\nreturn dict(totals)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from collections import defaultdict\n\nsales = [\n    {\"cat\": \"AI\", \"amount\": 120},\n    {\"cat\": \"Python\", \"amount\": 80},\n    {\"cat\": \"AI\", \"amount\": 180},\n    {\"cat\": \"QA\", \"amount\": 50},\n    {\"cat\": \"Python\", \"amount\": 70},\n]\n\ndef group_sum(rows: list[dict]) -> dict:\n    totals = defaultdict(float)\n    for r in rows:\n        totals[r[\"cat\"]] += r[\"amount\"]\n    return dict(totals)\n\ncat_totals = group_sum(sales)\nprint(\"各品类销售额：\", cat_totals)"
+    }
+  ],
+  "solutionCode": "from collections import defaultdict\n\nsales = [\n    {\"cat\": \"AI\", \"amount\": 120},\n    {\"cat\": \"Python\", \"amount\": 80},\n    {\"cat\": \"AI\", \"amount\": 180},\n    {\"cat\": \"QA\", \"amount\": 50},\n    {\"cat\": \"Python\", \"amount\": 70},\n]\n\ndef group_sum(rows: list[dict]) -> dict:\n    totals = defaultdict(float)\n    for r in rows:\n        totals[r[\"cat\"]] += r[\"amount\"]\n    return dict(totals)\n\ncat_totals = group_sum(sales)\nprint(\"各品类销售额：\", cat_totals)",
+  "testCases": [
+    {
+      "id": "tc-groupby-exact",
+      "title": "各品类汇总精确为 AI=300, Python=150, QA=50",
+      "assertCode": "assert _user_ns['cat_totals'] == {'AI': 300.0, 'Python': 150.0, 'QA': 50.0}",
+      "failHint": "使用 defaultdict(float) 累加并返回 dict(totals)。"
+    },
+    {
+      "id": "tc-groupby-dict",
+      "title": "返回值为普通 dict 且支持空输入",
+      "assertCode": "assert type(_user_ns['cat_totals']) is dict\nassert _user_ns['group_sum']([]) == {}",
+      "failHint": "返回前用 dict(totals) 转换。"
+    }
+  ],
+  "reward": {
+    "xp": 110,
+    "equipmentName": "透视汇总魔法桶",
+    "equipmentDesc": "三行代码搞定多品类财务分组汇总！"
+  }
+}

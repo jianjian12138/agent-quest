@@ -1,0 +1,69 @@
+{
+  "id": "ch3-12",
+  "chapterId": "continent-3",
+  "order": 41,
+  "track": "side",
+  "title": "【爬虫06】翻页与自动重试采集器",
+  "subtitle": "实现带 max_retries 容错的“顺着下一页爬完”循环（第 3 大陆收官）",
+  "knowledgeTags": [
+    "while 顺着 next 翻页",
+    "有限次数重试容错",
+    "防止死循环与雪崩"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "第 3 大陆最后一关！抓第 2 页时网络抖了一下失败，结果整个爬虫直接断档了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "给翻页加上“有限重试（max_retries）”！最多试 3 次，稳稳拿完所有页面数据，通关阿智就展开 Stage 3 半透明流式光翼！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "翻页爬虫用 `while page:` 顺着返回结果里的 `next` 指针往后走，直到 `next` 为 `None` 停止；每次请求外面包一层 `for attempt in range(max_retries): try...except` 实现优雅重试。",
+    "analogy": "就像翻书找重点：遇到一页折角卡住（网络抖动），别直接把书合上扔掉，轻轻重试最多 3 次再翻到下一页！",
+    "exampleCode": "def fetch_with_retry(fn, max_retries=3):\n    for i in range(max_retries):\n        try:\n            return fn()\n        except RuntimeError:\n            if i == max_retries - 1:\n                raise",
+    "exampleExplanation": "一定要设置 `max_retries` 上限，避免目标网站真挂了时陷入死循环。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 12 关（支线·收官）：编写带重试的翻页采集器\nPAGES = {\n    \"p1\": {\"items\": [\"A\", \"B\"], \"next\": \"p2\"},\n    \"p2\": {\"items\": [\"C\"], \"next\": None},\n}\n_attempts = {\"p2\": 0}\n\ndef mock_fetch(page_id: str) -> dict:\n    if page_id == \"p2\" and _attempts[\"p2\"] < 1:\n        _attempts[\"p2\"] += 1\n        raise RuntimeError(\"网络短暂抖动\")\n    return PAGES[page_id]\n\ndef crawl_all(start_page: str, max_retries: int = 3) -> list[str]:\n    collected = []\n    current = start_page\n    # TODO：while current 翻页；每页最多重试 max_retries 次调用 mock_fetch(current)\n    # 将 data[\"items\"] extend 进 collected，并更新 current = data[\"next\"]\n    return collected\n\nall_items = crawl_all(\"p1\", max_retries=3)\nprint(\"全量采集结果：\", all_items)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `while current:` 里写 `for i in range(max_retries): try: data = mock_fetch(current); break except RuntimeError: if i == max_retries - 1: raise`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "while current:\n    data = None\n    for i in range(max_retries):\n        try:\n            data = mock_fetch(current)\n            break\n        except RuntimeError:\n            if i == max_retries - 1:\n                raise\n    collected.extend(data[\"items\"])\n    current = data[\"next\"]"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "PAGES = {\n    \"p1\": {\"items\": [\"A\", \"B\"], \"next\": \"p2\"},\n    \"p2\": {\"items\": [\"C\"], \"next\": None},\n}\n_attempts = {\"p2\": 0}\n\ndef mock_fetch(page_id: str) -> dict:\n    if page_id == \"p2\" and _attempts[\"p2\"] < 1:\n        _attempts[\"p2\"] += 1\n        raise RuntimeError(\"网络短暂抖动\")\n    return PAGES[page_id]\n\ndef crawl_all(start_page: str, max_retries: int = 3) -> list[str]:\n    collected = []\n    current = start_page\n    while current:\n        data = None\n        for i in range(max_retries):\n            try:\n                data = mock_fetch(current)\n                break\n            except RuntimeError:\n                if i == max_retries - 1:\n                    raise\n        collected.extend(data[\"items\"])\n        current = data[\"next\"]\n    return collected\n\nall_items = crawl_all(\"p1\", max_retries=3)\nprint(\"全量采集结果：\", all_items)"
+    }
+  ],
+  "solutionCode": "PAGES = {\n    \"p1\": {\"items\": [\"A\", \"B\"], \"next\": \"p2\"},\n    \"p2\": {\"items\": [\"C\"], \"next\": None},\n}\n_attempts = {\"p2\": 0}\n\ndef mock_fetch(page_id: str) -> dict:\n    if page_id == \"p2\" and _attempts[\"p2\"] < 1:\n        _attempts[\"p2\"] += 1\n        raise RuntimeError(\"网络短暂抖动\")\n    return PAGES[page_id]\n\ndef crawl_all(start_page: str, max_retries: int = 3) -> list[str]:\n    collected = []\n    current = start_page\n    while current:\n        data = None\n        for i in range(max_retries):\n            try:\n                data = mock_fetch(current)\n                break\n            except RuntimeError:\n                if i == max_retries - 1:\n                    raise\n        collected.extend(data[\"items\"])\n        current = data[\"next\"]\n    return collected\n\nall_items = crawl_all(\"p1\", max_retries=3)\nprint(\"全量采集结果：\", all_items)",
+  "testCases": [
+    {
+      "id": "tc-crawl-retry",
+      "title": "第 2 页抖动重试后成功抓回 ['A', 'B', 'C']",
+      "assertCode": "assert _user_ns['all_items'] == ['A', 'B', 'C'], f'实际为 {_user_ns[\"all_items\"]}'",
+      "failHint": "使用 while current + for i in range(max_retries) 重试并 extend items。"
+    },
+    {
+      "id": "tc-crawl-attempt-count",
+      "title": "确实触发了重试机制（_attempts['p2'] == 1）",
+      "assertCode": "assert _user_ns['_attempts']['p2'] == 1",
+      "failHint": "确保每页调用了 mock_fetch(current) 并捕获 RuntimeError。"
+    }
+  ],
+  "reward": {
+    "xp": 120,
+    "equipmentName": "自动重试推进器",
+    "equipmentDesc": "恭喜征服第 3 大陆！阿智解锁 Stage 3「半透明流式光翼」！"
+  }
+}

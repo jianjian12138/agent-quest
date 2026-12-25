@@ -1,0 +1,69 @@
+{
+  "id": "ch2-02",
+  "chapterId": "continent-2",
+  "order": 18,
+  "track": "main",
+  "title": "【11】枚举类：用 Enum 消灭魔法常量",
+  "subtitle": "定义 BugSeverity 枚举并实现类型安全的故障分级路由",
+  "knowledgeTags": [
+    "消除魔法常量坏味道",
+    "Enum 枚举与 .name/.value",
+    "类型安全枚举比较"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "线上告警代码里一堆 if level == 0、level == 'PO'（字母 O 当数字 0 拼错），半夜 P0 故障差点没响铃！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "把合法等级锁进 Enum 枚举菜单里，写错直接报错，再也不用担心手抖拼错魔法字符串！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "继承 `enum.Enum` 可以把固定选项（故障等级、环境名、订单状态）集中定义；每个成员有 `.name`（英文标签）和 `.value`（实际值），直接用 `==` 比较最安全。",
+    "analogy": "就像餐厅点单的固定下拉菜单：只允许选 `BLOCKER`、`CRITICAL`、`NORMAL`，服务员绝对不会把 `P0` 听成 `PO`！",
+    "exampleCode": "from enum import Enum\n\nclass BugSeverity(Enum):\n    BLOCKER = \"P0-线上崩溃阻断\"\n    CRITICAL = \"P1-核心功能受损\"\n    NORMAL = \"P2-一般体验瑕疵\"\n\nprint(BugSeverity.BLOCKER.name, BugSeverity.BLOCKER.value)",
+    "exampleExplanation": "枚举成员本身是单例，判断 `level == BugSeverity.BLOCKER` 既清晰又防拼写错误。"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 2 关（主线）：用 Enum 编写故障路由函数\nfrom enum import Enum\n\nclass BugSeverity(Enum):\n    # TODO 1：定义三个枚举项 BLOCKER / CRITICAL / NORMAL\n    BLOCKER = \"P0-线上崩溃阻断\"\n    CRITICAL = \"P1-核心功能受损\"\n    NORMAL = \"P2-一般体验瑕疵\"\n\ndef route_bug_alert(level: BugSeverity) -> str:\n    # TODO 2：如果是 BugSeverity.BLOCKER，返回包含 \"电话报警\" 的字符串\n    # 否则返回包含 \"飞书通知\" 的字符串\n    pass\n\nmsg = route_bug_alert(BugSeverity.BLOCKER)\nprint(msg)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "在 `route_bug_alert` 中判断 `if level == BugSeverity.BLOCKER:` 返回紧急报警文案，否则返回日常通知文案。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "if level == BugSeverity.BLOCKER:\n    return f\"[{level.name}] 立即电话报警：{level.value}\"\nreturn f\"[{level.name}] 发送飞书通知：{level.value}\""
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from enum import Enum\n\nclass BugSeverity(Enum):\n    BLOCKER = \"P0-线上崩溃阻断\"\n    CRITICAL = \"P1-核心功能受损\"\n    NORMAL = \"P2-一般体验瑕疵\"\n\ndef route_bug_alert(level: BugSeverity) -> str:\n    if level == BugSeverity.BLOCKER:\n        return f\"[{level.name}] 立即电话报警：{level.value}\"\n    return f\"[{level.name}] 发送飞书通知：{level.value}\"\n\nmsg = route_bug_alert(BugSeverity.BLOCKER)\nprint(msg)"
+    }
+  ],
+  "solutionCode": "from enum import Enum\n\nclass BugSeverity(Enum):\n    BLOCKER = \"P0-线上崩溃阻断\"\n    CRITICAL = \"P1-核心功能受损\"\n    NORMAL = \"P2-一般体验瑕疵\"\n\ndef route_bug_alert(level: BugSeverity) -> str:\n    if level == BugSeverity.BLOCKER:\n        return f\"[{level.name}] 立即电话报警：{level.value}\"\n    return f\"[{level.name}] 发送飞书通知：{level.value}\"\n\nmsg = route_bug_alert(BugSeverity.BLOCKER)\nprint(msg)",
+  "testCases": [
+    {
+      "id": "tc-enum-members",
+      "title": "BugSeverity 是合法 Enum 且包含三个等级",
+      "assertCode": "from enum import Enum\ncls = _user_ns['BugSeverity']\nassert issubclass(cls, Enum), 'BugSeverity 必须继承 Enum'\nassert cls.BLOCKER.value == 'P0-线上崩溃阻断'\nassert cls.NORMAL.name == 'NORMAL'",
+      "failHint": "保留 class BugSeverity(Enum) 及其三个成员定义。"
+    },
+    {
+      "id": "tc-route-alert",
+      "title": "route_bug_alert 正确区分 P0 报警与日常通知",
+      "assertCode": "fn = _user_ns['route_bug_alert']\ncls = _user_ns['BugSeverity']\nr0 = fn(cls.BLOCKER)\nr2 = fn(cls.NORMAL)\nassert isinstance(r0, str) and '电话报警' in r0, f'P0 应返回电话报警，实际为 {r0}'\nassert isinstance(r2, str) and '飞书通知' in r2, f'P2 应返回飞书通知，实际为 {r2}'",
+      "failHint": "用 level == BugSeverity.BLOCKER 判断并返回对应提示语。"
+    }
+  ],
+  "reward": {
+    "xp": 80,
+    "equipmentName": "枚举下拉牌",
+    "equipmentDesc": "从此告别拼错魔法字符串的深夜告警乌龙！"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ch3-09",
+  "chapterId": "continent-3",
+  "order": 38,
+  "track": "treasure",
+  "title": "【爬虫03】看懂 HTML：用 HTMLParser 提取链接",
+  "subtitle": "用内置 html.parser 零依赖解析网页标签属性 href",
+  "knowledgeTags": [
+    "HTML 标签与属性",
+    "HTMLParser 事件解析",
+    "提取超链接 href 属性"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "打开 F12 看到一堆尖括号 `<a>`、`<div>`，不用第三方库 Python 也能看懂它们吗？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "当然！标准库自带 `html.parser.HTMLParser`，每遇到一个 `<a href=\"...\">` 标签它就自动喊你一声！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "继承 `html.parser.HTMLParser` 并重写 `handle_starttag(self, tag, attrs)` 方法，就能在流式解析 HTML 时轻松拿到指定标签的属性（如 `<a href=...>`）。",
+    "analogy": "就像工厂流水线分拣员：HTML 文本一个个标签流过，只要看到 `tag == \"a\"` 就伸手把里面的 `href` 纸条捡出来！",
+    "exampleCode": "from html.parser import HTMLParser\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.links = []\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            d = dict(attrs)\n            if \"href\" in d:\n                self.links.append(d[\"href\"])",
+    "exampleExplanation": "`attrs` 是 `[('href', '/book/1'), ...]` 这样的元组列表，转成 `dict(attrs)` 读取最直观。"
+  },
+  "starterCode": "# 🎯 第 3 大陆第 9 关（藏宝）：用内置 HTMLParser 提取所有 <a> 链接\nfrom html.parser import HTMLParser\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.links = []\n\n    def handle_starttag(self, tag, attrs):\n        # TODO：当 tag == \"a\" 且属性中包含 \"href\" 时，将其追加到 self.links\n        pass\n\nhtml = '<div><a href=\"/book/1\">Python入门</a><p>忽略</p><a href=\"/book/2\">Agent实战</a></div>'\nparser = LinkParser()\nparser.feed(html)\nprint(\"提取到的链接：\", parser.links)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "判断 `if tag == \"a\":`，把 `attrs` 转成 `attr_map = dict(attrs)`，存在 `\"href\"` 就追加。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "if tag == \"a\":\n    attr_map = dict(attrs)\n    if \"href\" in attr_map:\n        self.links.append(attr_map[\"href\"])"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from html.parser import HTMLParser\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.links = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            attr_map = dict(attrs)\n            if \"href\" in attr_map:\n                self.links.append(attr_map[\"href\"])\n\nhtml = '<div><a href=\"/book/1\">Python入门</a><p>忽略</p><a href=\"/book/2\">Agent实战</a></div>'\nparser = LinkParser()\nparser.feed(html)\nprint(\"提取到的链接：\", parser.links)"
+    }
+  ],
+  "solutionCode": "from html.parser import HTMLParser\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.links = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            attr_map = dict(attrs)\n            if \"href\" in attr_map:\n                self.links.append(attr_map[\"href\"])\n\nhtml = '<div><a href=\"/book/1\">Python入门</a><p>忽略</p><a href=\"/book/2\">Agent实战</a></div>'\nparser = LinkParser()\nparser.feed(html)\nprint(\"提取到的链接：\", parser.links)",
+  "testCases": [
+    {
+      "id": "tc-parser-links",
+      "title": "成功提取 /book/1 与 /book/2 两条链接",
+      "assertCode": "assert _user_ns['parser'].links == ['/book/1', '/book/2']",
+      "failHint": "在 handle_starttag 中筛选 tag == 'a' 并提取 dict(attrs)['href']。"
+    },
+    {
+      "id": "tc-parser-ignore-other",
+      "title": "不含 href 的 <a> 标签不会导致 KeyError",
+      "assertCode": "p = _user_ns['LinkParser']()\np.feed('<a>锚点</a><a href=\"/ok\">ok</a>')\nassert p.links == ['/ok']",
+      "failHint": "先检查 'href' in attr_map 再 append。"
+    }
+  ],
+  "reward": {
+    "xp": 100,
+    "equipmentName": "HTML 分拣钩",
+    "equipmentDesc": "零第三方依赖也能像 BeautifulSoup 一样拆网页！"
+  }
+}

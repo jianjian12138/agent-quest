@@ -1,0 +1,136 @@
+{
+  "id": "ch1-05",
+  "chapterId": "chapter-05",
+  "order": 5,
+  "track": "main",
+  "title": "【03】List 与 Tuple：有序列表与不可变元组",
+  "subtitle": "用列表管理阿智的执行步骤，用不可变元组锁死安全测试环境",
+  "knowledgeTags": [
+    "List 列表与正负索引",
+    ".append() 与切片左闭右开",
+    "Tuple 元组不可变特性"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "阿智的排查步骤又要加一步「4.提缺陷单」，但我绝不允许代码半路把测试环境名单改成 prod 生产环境！"
+    },
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "那就是说，步骤清单要能动态追加，而环境白名单必须锁死成只读的？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "一点就通！动态清单用方括号 List `[]`，只读封条用圆括号 Tuple `()`，顺便练练切片 `[0:2]` 左闭右开！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "列表 `[]` 是可修改的有序集合，编号从 `0` 开始，`[-1]` 是倒数第一，切片 `[start:end]` 含头不含尾；元组 `()` 是只读封条，创建后不能修改，适合放安全白名单等常量。",
+    "analogy": "列表像活页夹，随时可以用 `.append()` 在末尾插新页；元组像塑封好的身份证，谁也别想在半路拿笔涂改。",
+    "exampleCode": "steps = [\"1.查订单\", \"2.查日志\", \"3.读源码\"]\nsteps.append(\"4.提缺陷单\")\nprint(\"第一步是：\", steps[0], \"| 最后一步是：\", steps[-1])\nprint(\"前两步切片：\", steps[0:2])  # 含 0 号和 1 号，不含 2 号\n\nSAFE_ENVS = (\"sit\", \"uat\")  # 不可变元组\nprint(\"允许测试的安全环境共有：\", len(SAFE_ENVS), \"个 ->\", SAFE_ENVS)",
+    "exampleExplanation": "想拿列表最后一项不用数总长度，直接写 `steps[-1]` 最稳；切片 `0:2` 刚好取出 `2 - 0 = 2` 个元素。"
+  },
+  "starterCode": "# 🎯 第 5 关任务：管理步骤列表并创建不可变安全环境元组\nsteps = [\"1.查订单\", \"2.查日志\", \"3.读源码\"]\n\n# TODO 1：用 .append() 在 steps 末尾追加 \"4.提缺陷单\"\n\n# TODO 2：用切片取出前两步存进 first_two（左闭右开 [0:2]）\nfirst_two = []\n\n# TODO 3：用圆括号 () 创建不可变元组 SAFE_ENVS，包含 \"sit\" 和 \"uat\"\nSAFE_ENVS = None\n\nprint(\"第一步：\", steps[0], \"| 最后一步：\", steps[-1])\nprint(\"前两步切片：\", first_two)\nprint(\"安全环境：\", SAFE_ENVS)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "依次做 3 步：① `steps.append(\"4.提缺陷单\")`；② `first_two = steps[0:2]`；③ `SAFE_ENVS = (\"sit\", \"uat\")`（注意元组用圆括号 `()`）。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "steps.append(\"新增步骤\")\nfirst_two = steps[0:2]\nSAFE_ENVS = (\"环境1\", \"环境2\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "steps = [\"1.查订单\", \"2.查日志\", \"3.读源码\"]\nsteps.append(\"4.提缺陷单\")\nfirst_two = steps[0:2]\nSAFE_ENVS = (\"sit\", \"uat\")\n\nprint(\"第一步：\", steps[0], \"| 最后一步：\", steps[-1])\nprint(\"前两步切片：\", first_two)\nprint(\"安全环境：\", SAFE_ENVS)"
+    }
+  ],
+  "solutionCode": "steps = [\"1.查订单\", \"2.查日志\", \"3.读源码\"]\nsteps.append(\"4.提缺陷单\")\nfirst_two = steps[0:2]\nSAFE_ENVS = (\"sit\", \"uat\")\n\nprint(\"第一步：\", steps[0], \"| 最后一步：\", steps[-1])\nprint(\"前两步切片：\", first_two)\nprint(\"安全环境：\", SAFE_ENVS)",
+  "testCases": [
+    {
+      "id": "tc-append",
+      "title": "steps 末尾已追加「4.提缺陷单」",
+      "assertCode": "assert _user_ns['steps'][-1] == '4.提缺陷单' and len(_user_ns['steps']) == 4, '请用 steps.append(\"4.提缺陷单\") 追加第 4 步'",
+      "failHint": "使用 steps.append(\"4.提缺陷单\") 在列表末尾添加元素。"
+    },
+    {
+      "id": "tc-slice",
+      "title": "first_two 切片精确包含前两步",
+      "assertCode": "assert _user_ns['first_two'] == ['1.查订单', '2.查日志'], f'期望 first_two 为 [\"1.查订单\", \"2.查日志\"]，实际为 {_user_ns[\"first_two\"]}'",
+      "failHint": "Python 切片遵循左闭右开，取前两项请写 steps[0:2]。"
+    },
+    {
+      "id": "tc-tuple",
+      "title": "SAFE_ENVS 是包含 sit 与 uat 的不可变元组",
+      "assertCode": "assert isinstance(_user_ns['SAFE_ENVS'], tuple), 'SAFE_ENVS 必须是圆括号 () 创建的元组 tuple'\nassert _user_ns['SAFE_ENVS'] == ('sit', 'uat'), 'SAFE_ENVS 内容应为 (\"sit\", \"uat\")'",
+      "failHint": "注意用圆括号 () 而不是方括号 [] 来创建 SAFE_ENVS。"
+    }
+  ],
+  "reward": {
+    "xp": 70,
+    "equipmentName": "有序活页夹",
+    "equipmentDesc": "阿智学会了管理有序任务列表，并用只读封条保护关键配置！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "list 列表用方括号 []，有序而且随时能增删改。"
+    },
+    {
+      "line": 2,
+      "plain": ".append() 往列表最末尾再追加第 4 个步骤。"
+    },
+    {
+      "line": 3,
+      "plain": "下标从 0 开始数！steps[0] 是第一个，steps[-1] 是倒数第一个。"
+    },
+    {
+      "line": 4,
+      "plain": "切片 [0:2] 口诀“包头不包尾”，只拿下标 0 和 1 两个元素。"
+    },
+    {
+      "line": 6,
+      "plain": "tuple 元组用圆括号 ()，一旦定好就锁死不能改，适合放配置。"
+    },
+    {
+      "line": 7,
+      "plain": "len() 负责数元组里共有几个安全环境，然后一起打印出来。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "初始化一个包含 3 个排障步骤的列表 steps。"
+    },
+    {
+      "line": 2,
+      "plain": "用 .append() 把 “4.提缺陷单” 补到步骤列表最后。"
+    },
+    {
+      "line": 3,
+      "plain": "切片 steps[0:2] 取出前两步存给 first_two。"
+    },
+    {
+      "line": 4,
+      "plain": "用不可变元组 SAFE_ENVS 锁死允许测试的环境白名单。"
+    },
+    {
+      "line": 6,
+      "plain": "同时打印第一步（0 号）与最后一步（-1 号）。"
+    },
+    {
+      "line": 7,
+      "plain": "打印切出来的前两步结果。"
+    },
+    {
+      "line": 8,
+      "plain": "打印不可变的安全环境元组。"
+    }
+  ]
+}

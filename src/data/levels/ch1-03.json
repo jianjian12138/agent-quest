@@ -1,0 +1,140 @@
+{
+  "id": "ch1-03",
+  "chapterId": "chapter-03",
+  "order": 3,
+  "track": "main",
+  "title": "【02】基本数据类型与变量",
+  "subtitle": "用贴标收纳盒存好 4 种基础数据，并用 f-string 安全拼出状态报告",
+  "knowledgeTags": [
+    "变量赋值（=）",
+    "四大基本数据类型",
+    "type() 与 f-string 拼接"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "我要给阿智配置一份员工档案：名字、最大步数、温度参数，还有激活开关，怎么存才不会乱？"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "我试着用加号把 \"步数：\" 和 5 拼一起，结果直接报 TypeError 崩了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "文字和数字不能直接用 + 拼！记住 `f\"...{变量}...\"` 这把万能胶水，把 4 种类型装进贴标变量盒，一次拼齐！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "编程里的 `=` 是“从右往左装盒”；Python 最常用的 4 大基础类型是 `str`（文字）、`int`（整数）、`float`（小数）、`bool`（`True`/`False`）；用 `type()` 查品种，用 `f\"...{变量}...\"` 安全拼接。",
+    "analogy": "把变量想象成贴着标签的收纳盒：`agent_name = \"阿智\"` 就是把文字纸条塞进贴着 `agent_name` 的盒子里。`f-string` 则是填空题模板，Python 会自动把盒子里的数字转成文字填进 `{}` 空位里，绝不报错。",
+    "exampleCode": "# 【知识点 1 & 2】：用 = 号把 4 种不同类型的数据装进 4 个变量收纳盒\nagent_name = \"阿智\"        # str 字符串类型\nmax_steps = 5             # int 整数类型\ntemperature = 0.1         # float 浮点数类型\nis_active = True          # bool 布尔类型（首字母必须大写）\n\n# 【知识点 3】：用 type() 查看品种，用 f\"{变量}\" 安全拼成一句话\nprint(\"temperature 的类型是：\", type(temperature))\nprint(f\"数字员工【{agent_name}】激活状态={is_active}，最大步数={max_steps}，温度={temperature}\")",
+    "exampleExplanation": "布尔值 `True` 和 `False` 首字母必须大写且不加引号；如果写成 `\"True\"` 就变成普通文字了。"
+  },
+  "starterCode": "# 🎯 第 3 关任务：创建阿智的 4 类基础属性变量并拼接输出\n# TODO 1：定义 4 个变量（注意各自的数据类型！）\nagent_name = \"\"    # str：填入 \"阿智\"\nmax_steps = 0      # int：填入 5\ntemperature = 0.0  # float：填入 0.1\nis_active = False  # bool：改为 True\n\n# TODO 2：打印 temperature 的类型 type(temperature)\n\n# TODO 3：用 f-string 打印：\n# f\"数字员工【{agent_name}】激活状态={is_active}，最大步数={max_steps}，温度={temperature}\"\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "按注释要求依次把 4 个变量的值改成 `\"阿智\"`、`5`、`0.1`、`True`，然后写两行 `print()`：第一行打印 `type(temperature)`，第二行使用开头带字母 `f` 的字符串拼出完整状态句。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "agent_name = \"阿智\"\nmax_steps = 5\ntemperature = 0.1\nis_active = True\n\nprint(\"temperature 的类型是：\", type(temperature))\nprint(f\"数字员工【{agent_name}】...\")"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "agent_name = \"阿智\"\nmax_steps = 5\ntemperature = 0.1\nis_active = True\n\nprint(\"temperature 的类型是：\", type(temperature))\nprint(f\"数字员工【{agent_name}】激活状态={is_active}，最大步数={max_steps}，温度={temperature}\")"
+    }
+  ],
+  "solutionCode": "agent_name = \"阿智\"\nmax_steps = 5\ntemperature = 0.1\nis_active = True\n\nprint(\"temperature 的类型是：\", type(temperature))\nprint(f\"数字员工【{agent_name}】激活状态={is_active}，最大步数={max_steps}，温度={temperature}\")",
+  "testCases": [
+    {
+      "id": "tc-types",
+      "title": "4 个变量的值与数据类型完全正确",
+      "assertCode": "assert _user_ns.get('agent_name') == '阿智' and isinstance(_user_ns.get('agent_name'), str), 'agent_name 应为字符串 \"阿智\"'\nassert _user_ns.get('max_steps') == 5 and type(_user_ns.get('max_steps')) is int, 'max_steps 应为整数 5'\nassert _user_ns.get('temperature') == 0.1 and isinstance(_user_ns.get('temperature'), float), 'temperature 应为小数 0.1'\nassert _user_ns.get('is_active') is True, 'is_active 应为布尔值 True（首字母大写且不加引号）'",
+      "failHint": "检查 4 个变量的名字、值与数据类型是否与 TODO 注释完全一致。"
+    },
+    {
+      "id": "tc-type-print",
+      "title": "使用 type() 输出了 float 类型信息",
+      "assertCode": "assert 'float' in _captured_stdout, '输出中没有看到 float，别忘了 print(type(temperature))'",
+      "failHint": "添加一行 print(\"temperature 的类型是：\", type(temperature))。"
+    },
+    {
+      "id": "tc-fstring-output",
+      "title": "使用 f-string 完整输出员工状态",
+      "assertCode": "_expected = '数字员工【阿智】激活状态=True，最大步数=5，温度=0.1'\nassert _expected in _captured_stdout, f'期望输出包含：{_expected}'",
+      "failHint": "注意引号前要有字母 f，并且变量要用花括号 {} 包裹。"
+    }
+  ],
+  "reward": {
+    "xp": 60,
+    "equipmentName": "贴标收纳盒",
+    "equipmentDesc": "阿智学会了分类管理文字、整数、小数与开关状态！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "记住一个口诀：单个等号 = 是“装进盒子”，不是数学里的等于。"
+    },
+    {
+      "line": 2,
+      "plain": "str 字符串：只要用引号包起来，就是文本信息。"
+    },
+    {
+      "line": 3,
+      "plain": "int 整数：没有小数点的数字，比如步数、个数。"
+    },
+    {
+      "line": 4,
+      "plain": "float 浮点数：带小数点的数字，比如温度系数、金额。"
+    },
+    {
+      "line": 5,
+      "plain": "bool 布尔值：只有 True 和 False 两种，首字母必须大写！"
+    },
+    {
+      "line": 7,
+      "plain": "下面演示怎么查数据类型、以及用 f-string 拼句子。"
+    },
+    {
+      "line": 8,
+      "plain": "type() 像验货机，一眼看穿 temperature 装的是 float 小数。"
+    },
+    {
+      "line": 9,
+      "plain": "引号前加 f，就能直接把 {变量名} 嵌进话术里，超级省心。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "把字符串 “阿智” 装进变量 agent_name。"
+    },
+    {
+      "line": 2,
+      "plain": "把整数 5 装进变量 max_steps，限制最多思考步数。"
+    },
+    {
+      "line": 3,
+      "plain": "把小数 0.1 装进 temperature（低温度=回答更稳）。"
+    },
+    {
+      "line": 4,
+      "plain": "把布尔开关 True 装进 is_active，表示已上线激活。"
+    },
+    {
+      "line": 6,
+      "plain": "用 type() 打印出 temperature 的真实数据类型。"
+    },
+    {
+      "line": 7,
+      "plain": "用 f-string 把 4 个变量安全地拼成一条完整状态汇报。"
+    }
+  ]
+}

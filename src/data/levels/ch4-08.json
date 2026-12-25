@@ -1,0 +1,69 @@
+{
+  "id": "ch4-08",
+  "chapterId": "continent-4",
+  "order": 49,
+  "track": "treasure",
+  "title": "【数据02】手写 describe()：体检一整列数据",
+  "subtitle": "实现 describe_column 返回 count / min / max / mean 四项摘要",
+  "knowledgeTags": [
+    "DataFrame 列摘要思维",
+    "忽略 None 空值统计",
+    "min/max/mean 计算"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "拿到一份新报表第一步总怕里面藏着空值或离谱数字，怎么快速做个“全身体检”？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "在 Pandas 里叫 `df.describe()`！今天咱们用纯 Python 写个 `describe_column`，先把 `None` 剔掉，再一口气输出 4 项体检值！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "数据分析师拿到新表必先看 `count`（有效条数）、`min`、`max` 和 `mean`（均值）。统计前要先过滤掉 `None` 空值。",
+    "analogy": "就像新生体检表：先看有效测量了几个人，再看最矮、最高和平均身高，心里立刻有底！",
+    "exampleCode": "def describe_column(values: list) -> dict:\n    valid = [v for v in values if v is not None]\n    return {\n        \"count\": len(valid),\n        \"min\": min(valid),\n        \"max\": max(valid),\n        \"mean\": round(sum(valid) / len(valid), 2),\n    }",
+    "exampleExplanation": "用 `v is not None` 过滤而不是 `if v`，这样数值 `0` 才不会被误删！"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 8 关（藏宝）：手写迷你版 describe_column()\ndef describe_column(values: list) -> dict:\n    # TODO：过滤掉 None（保留 0！），返回 {\"count\": ..., \"min\": ..., \"max\": ..., \"mean\": ...（保留2位小数）}\n    return {}\n\nlatency_ms = [120, None, 0, 80, 200, None]\nsummary = describe_column(latency_ms)\nprint(\"接口耗时体检：\", summary)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "一定用 `if v is not None` 过滤（不要用 `if v`，否则 `0` 会丢掉！）。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "valid = [v for v in values if v is not None]\nreturn {\"count\": len(valid), \"min\": min(valid), \"max\": max(valid), \"mean\": round(sum(valid) / len(valid), 2)}"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def describe_column(values: list) -> dict:\n    valid = [v for v in values if v is not None]\n    return {\n        \"count\": len(valid),\n        \"min\": min(valid),\n        \"max\": max(valid),\n        \"mean\": round(sum(valid) / len(valid), 2),\n    }\n\nlatency_ms = [120, None, 0, 80, 200, None]\nsummary = describe_column(latency_ms)\nprint(\"接口耗时体检：\", summary)"
+    }
+  ],
+  "solutionCode": "def describe_column(values: list) -> dict:\n    valid = [v for v in values if v is not None]\n    return {\n        \"count\": len(valid),\n        \"min\": min(valid),\n        \"max\": max(valid),\n        \"mean\": round(sum(valid) / len(valid), 2),\n    }\n\nlatency_ms = [120, None, 0, 80, 200, None]\nsummary = describe_column(latency_ms)\nprint(\"接口耗时体检：\", summary)",
+  "testCases": [
+    {
+      "id": "tc-describe-exact",
+      "title": "保留数值 0 并忽略 None，算出 count=4, min=0, max=200, mean=100.0",
+      "assertCode": "assert _user_ns['summary'] == {'count': 4, 'min': 0, 'max': 200, 'mean': 100.0}",
+      "failHint": "使用 v is not None 过滤空值，保留 0。"
+    },
+    {
+      "id": "tc-describe-keys",
+      "title": "其他测试列也能正确计算均值",
+      "assertCode": "assert _user_ns['describe_column']([10, 20, 30])['mean'] == 20.0",
+      "failHint": "确保返回字典包含 count/min/max/mean 四个键。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "列体检听诊器",
+    "equipmentDesc": "拿到任何新报表，先做个 describe 体检心里不慌！"
+  }
+}

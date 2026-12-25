@@ -1,0 +1,140 @@
+{
+  "id": "ch1-06",
+  "chapterId": "chapter-06",
+  "order": 6,
+  "track": "main",
+  "title": "【04】Dict 与 Set：键值字典与去重集合",
+  "subtitle": "用 .get() 安全读取订单字段，用 set() 一秒消灭重复报错码",
+  "knowledgeTags": [
+    "字典 Dict 键值对结构",
+    ".get() 防崩溃与 .items()",
+    "集合 Set 自动去重"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "线上拉回来的日志里全是重复的 ERR_40012，而且有些订单 JSON 居然少了 coupon 字段，代码一读就 KeyError 崩了！"
+    },
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "大模型吐出来的 JSON 也经常漏字段！有没有不崩盘的优雅写法？"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "死记两个救命神器：读字典永远用 `.get(\"键名\", 默认值)`，去重永远丢进 `set()` 漏斗！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "字典 `{键: 值}` 和接口 JSON 一模一样，按标签名秒查数据；用 `.get(\"标签\", 默认值)` 找不到键也不报错；集合 `set()` 自动消除重复项。",
+    "analogy": "字典是“贴了名字标签的抽屉柜”，`.get(\"coupon\", \"未使用优惠券\")` 相当于你对助理说“找找优惠券抽屉，要是没贴这个标签就说未使用，别站在原地发疯报错！”而 `set()` 是专吃双胞胎的漏斗。",
+    "exampleCode": "order_info = {\"order_id\": \"ORD20261019\", \"status\": \"TIMEOUT\", \"amount\": 199.0}\ncoupon = order_info.get(\"coupon\", \"未使用优惠券\")\nprint(f\"单号 {order_info['order_id']} 的优惠情况：{coupon}\")\n\nfor k, v in order_info.items():\n    print(f\"  字典字段 [{k}] = {v}\")\n\nraw_codes = [\"ERR_40012\", \"ERR_50003\", \"ERR_40012\", \"ERR_40012\"]\nunique_codes = set(raw_codes)\nprint(\"去重后的唯一错误码集合：\", unique_codes)",
+    "exampleExplanation": "`.items()` 可以同时把键 `k` 和值 `v` 成对拿出来遍历；`set(raw_codes)` 返回只包含不重复元素的集合。"
+  },
+  "starterCode": "# 🎯 第 6 关任务：安全读取订单字典，并用集合去重错误码\norder_info = {\"order_id\": \"ORD20261019\", \"status\": \"TIMEOUT\", \"amount\": 199.0}\nraw_codes = [\"ERR_40012\", \"ERR_50003\", \"ERR_40012\", \"ERR_40012\"]\n\n# TODO 1：用 .get() 安全读取不存在的 \"coupon\" 字段，默认值为 \"未使用优惠券\"\ncoupon = \"\"\n\n# TODO 2：用 set() 对 raw_codes 去重，存进 unique_codes\nunique_codes = set()\n\nprint(f\"单号 {order_info['order_id']} 的优惠情况：{coupon}\")\nprint(\"去重后的唯一错误码：\", unique_codes)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "第 1 个空使用 `order_info.get(\"coupon\", \"未使用优惠券\")`，第 2 个空直接写成 `unique_codes = set(raw_codes)` 即可完成去重。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "coupon = order_info.get(\"缺失的键\", \"默认值\")\nunique_codes = set(重复列表)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "order_info = {\"order_id\": \"ORD20261019\", \"status\": \"TIMEOUT\", \"amount\": 199.0}\nraw_codes = [\"ERR_40012\", \"ERR_50003\", \"ERR_40012\", \"ERR_40012\"]\n\ncoupon = order_info.get(\"coupon\", \"未使用优惠券\")\nunique_codes = set(raw_codes)\n\nprint(f\"单号 {order_info['order_id']} 的优惠情况：{coupon}\")\nprint(\"去重后的唯一错误码：\", unique_codes)"
+    }
+  ],
+  "solutionCode": "order_info = {\"order_id\": \"ORD20261019\", \"status\": \"TIMEOUT\", \"amount\": 199.0}\nraw_codes = [\"ERR_40012\", \"ERR_50003\", \"ERR_40012\", \"ERR_40012\"]\n\ncoupon = order_info.get(\"coupon\", \"未使用优惠券\")\nunique_codes = set(raw_codes)\n\nprint(f\"单号 {order_info['order_id']} 的优惠情况：{coupon}\")\nprint(\"去重后的唯一错误码：\", unique_codes)",
+  "testCases": [
+    {
+      "id": "tc-get-coupon",
+      "title": "使用 .get() 安全得到默认值「未使用优惠券」",
+      "assertCode": "assert _user_ns.get('coupon') == '未使用优惠券', 'coupon 应为 \"未使用优惠券\"'",
+      "failHint": "使用 order_info.get(\"coupon\", \"未使用优惠券\") 读取可能缺失的字段。"
+    },
+    {
+      "id": "tc-set-dedup",
+      "title": "unique_codes 为去重后的集合（含 2 个唯一错误码）",
+      "assertCode": "assert isinstance(_user_ns.get('unique_codes'), set), 'unique_codes 必须是 set 集合类型'\nassert _user_ns.get('unique_codes') == {'ERR_40012', 'ERR_50003'}, f'期望去重集合含 2 个错误码，实际为 {_user_ns.get(\"unique_codes\")}'",
+      "failHint": "把 raw_codes 传给 set(raw_codes) 即可自动去重。"
+    },
+    {
+      "id": "tc-stdout-check",
+      "title": "屏幕打印出订单号与默认优惠提示",
+      "assertCode": "assert 'ORD20261019' in _captured_stdout and '未使用优惠券' in _captured_stdout, '输出中需包含单号 ORD20261019 与 未使用优惠券'",
+      "failHint": "检查 print 语句是否完整保留。"
+    }
+  ],
+  "reward": {
+    "xp": 70,
+    "equipmentName": "标签抽屉柜",
+    "equipmentDesc": "阿智学会了安全解析 JSON 字段和给报错日志自动去重！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "dict 字典用花括号 {}，成对存“键: 值”，查字段一步到位。"
+    },
+    {
+      "line": 2,
+      "plain": "安全取值神器 .get()：键不存在时返回默认值，不抛 KeyError 崩溃！"
+    },
+    {
+      "line": 3,
+      "plain": "用 f-string 把单号和优惠券状态拼成一句话打印。"
+    },
+    {
+      "line": 5,
+      "plain": "for k, v in .items() 可以一次性把字典的每对键值拎出来。"
+    },
+    {
+      "line": 6,
+      "plain": "逐行打印字典里的每个字段名和对应值。"
+    },
+    {
+      "line": 8,
+      "plain": "这是一个包含重复错误码的原始列表。"
+    },
+    {
+      "line": 9,
+      "plain": "套上 set() 一秒自动去重，只留下唯一的错误码。"
+    },
+    {
+      "line": 10,
+      "plain": "打印去重后的唯一错误码集合。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "创建装着订单核心字段的字典 order_info。"
+    },
+    {
+      "line": 2,
+      "plain": "准备含重复值的原始错误码列表 raw_codes。"
+    },
+    {
+      "line": 4,
+      "plain": "用 .get() 安全读取可能缺失的 coupon 字段并给默认值。"
+    },
+    {
+      "line": 5,
+      "plain": "用 set() 瞬间给 raw_codes 去重。"
+    },
+    {
+      "line": 7,
+      "plain": "打印订单的优惠券使用情况。"
+    },
+    {
+      "line": 8,
+      "plain": "打印去重后的错误码集合。"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ch4-15",
+  "chapterId": "continent-4",
+  "order": 56,
+  "track": "treasure",
+  "title": "【数据09】综合项目一：分析年度记账本",
+  "subtitle": "汇总收入、支出、净结余，并找出花钱最多的 Top 1 消费分类",
+  "knowledgeTags": [
+    "收支分类汇总",
+    "净结余计算",
+    "找出最大支出项"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "把第 1 大陆的记账本升级成年度分析器啦！我要看看今年到底攒了多少钱、哪类花得最凶！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "用 `defaultdict` 统计支出分类，再用 `max(..., key=...)` 一秒揪出你的“吞金兽”消费类别！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "综合分析固定套路：循环一遍累加总收入、总支出与各分类支出字典，最后用 `max(by_cat, key=by_cat.get)` 找到花钱最多的分类。",
+    "analogy": "就像年度账单总结：先把钱袋分“进账/出账”，再给每个消费类别排个座次，立刻知道明年该省哪笔钱！",
+    "exampleCode": "top_cat = max(expense_by_cat, key=expense_by_cat.get)\nnet = total_income - total_expense",
+    "exampleExplanation": "`key=expense_by_cat.get` 是 Python 里按字典值找最大键的最地道写法。"
+  },
+  "starterCode": "# 🎯 第 4 大陆第 15 关（藏宝）：综合分析记账本收支与最大支出分类\nfrom collections import defaultdict\n\nledger = [\n    {\"type\": \"income\", \"cat\": \"工资\", \"amount\": 15000},\n    {\"type\": \"expense\", \"cat\": \"房租\", \"amount\": 4000},\n    {\"type\": \"expense\", \"cat\": \"餐饮\", \"amount\": 1200},\n    {\"type\": \"expense\", \"cat\": \"餐饮\", \"amount\": 3200},\n    {\"type\": \"expense\", \"cat\": \"学习\", \"amount\": 800},\n]\n\ndef analyze_ledger(records: list[dict]) -> dict:\n    # TODO：返回 {\"income\": ..., \"expense\": ..., \"net\": ..., \"top_expense_cat\": ...}\n    return {}\n\nreport = analyze_ledger(ledger)\nprint(\"年度账单总结：\", report)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "遍历 `records`：如果是 `income` 累加到 `income`；否则累加到 `expense` 和 `by_cat[r[\"cat\"]]`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "income = 0; expense = 0; by_cat = defaultdict(int)\nfor r in records:\n    if r[\"type\"] == \"income\": income += r[\"amount\"]\n    else: expense += r[\"amount\"]; by_cat[r[\"cat\"]] += r[\"amount\"]\nreturn {\"income\": income, \"expense\": expense, \"net\": income - expense, \"top_expense_cat\": max(by_cat, key=by_cat.get)}"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from collections import defaultdict\n\nledger = [\n    {\"type\": \"income\", \"cat\": \"工资\", \"amount\": 15000},\n    {\"type\": \"expense\", \"cat\": \"房租\", \"amount\": 4000},\n    {\"type\": \"expense\", \"cat\": \"餐饮\", \"amount\": 1200},\n    {\"type\": \"expense\", \"cat\": \"餐饮\", \"amount\": 3200},\n    {\"type\": \"expense\", \"cat\": \"学习\", \"amount\": 800},\n]\n\ndef analyze_ledger(records: list[dict]) -> dict:\n    income = 0\n    expense = 0\n    by_cat = defaultdict(int)\n    for r in records:\n        if r[\"type\"] == \"income\":\n            income += r[\"amount\"]\n        else:\n            expense += r[\"amount\"]\n            by_cat[r[\"cat\"]] += r[\"amount\"]\n    top_cat = max(by_cat, key=by_cat.get)\n    return {\"income\": income, \"expense\": expense, \"net\": income - expense, \"top_expense_cat\": top_cat}\n\nreport = analyze_ledger(ledger)\nprint(\"年度账单总结：\", report)"
+    }
+  ],
+  "solutionCode": "from collections import defaultdict\n\nledger = [\n    {\"type\": \"income\", \"cat\": \"工资\", \"amount\": 15000},\n    {\"type\": \"expense\", \"cat\": \"房租\", \"amount\": 4000},\n    {\"type\": \"expense\", \"cat\": \"餐饮\", \"amount\": 1200},\n    {\"type\": \"expense\", \"cat\": \"餐饮\", \"amount\": 3200},\n    {\"type\": \"expense\", \"cat\": \"学习\", \"amount\": 800},\n]\n\ndef analyze_ledger(records: list[dict]) -> dict:\n    income = 0\n    expense = 0\n    by_cat = defaultdict(int)\n    for r in records:\n        if r[\"type\"] == \"income\":\n            income += r[\"amount\"]\n        else:\n            expense += r[\"amount\"]\n            by_cat[r[\"cat\"]] += r[\"amount\"]\n    top_cat = max(by_cat, key=by_cat.get)\n    return {\"income\": income, \"expense\": expense, \"net\": income - expense, \"top_expense_cat\": top_cat}\n\nreport = analyze_ledger(ledger)\nprint(\"年度账单总结：\", report)",
+  "testCases": [
+    {
+      "id": "tc-ledger-summary",
+      "title": "收入 15000、支出 9200、结余 5800 全部正确",
+      "assertCode": "r = _user_ns['report']\nassert r['income'] == 15000 and r['expense'] == 9200 and r['net'] == 5800",
+      "failHint": "检查 income / expense / net 计算。"
+    },
+    {
+      "id": "tc-ledger-topcat",
+      "title": "正确找出最大支出分类「餐饮」（1200+3200=4400）",
+      "assertCode": "assert _user_ns['report']['top_expense_cat'] == '餐饮'",
+      "failHint": "先按分类累加支出，再用 max(by_cat, key=by_cat.get) 找出最大值键。"
+    }
+  ],
+  "reward": {
+    "xp": 110,
+    "equipmentName": "年度账本分析器",
+    "equipmentDesc": "从第 1 大陆记账本一路进化到年度财务洞察！"
+  }
+}

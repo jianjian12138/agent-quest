@@ -1,0 +1,138 @@
+{
+  "id": "ch1-11",
+  "chapterId": "chapter-11",
+  "order": 11,
+  "track": "side",
+  "title": "【07】迭代：迭代器与生成器函数 yield",
+  "subtitle": "揭秘大模型打字机流式输出的底座：yield 暂停-恢复机制",
+  "knowledgeTags": [
+    "可迭代对象与迭代器",
+    "yield 暂停-恢复机制",
+    "流式处理省内存优势"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "为什么 AI 助手能一边思考一边把进度一行行吐给用户看，而不是干等 10 秒才一锅端？"
+    },
+    {
+      "speaker": "陈大锤",
+      "role": "测试工程师 QA",
+      "text": "我试着用 return 写，结果刚吐出第 1 句函数就直接下班了！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "秘密就是把 `return` 换成 `yield`！它像按了暂停键，吐完一句原地冻住，等下次循环再来解冻继续！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "只要函数里写了 `yield`，它就变成了生成器函数；每次吐出一个值就原地暂停冰冻，下次 `for` 循环自动从暂停处解冻继续往下跑，是 AI 流式输出的核心底座。",
+    "analogy": "`return` 像电视剧大结局直接关机；`yield` 像按下“暂停键”递给你一包爆米花，等你吃完伸手再要（下一轮循环），它就从刚才暂停的那一秒继续播放。",
+    "exampleCode": "def agent_thinking_stream(order_id: str):\n    yield f\"【流式进度 1/3】已查到订单 {order_id} 状态为异常\"\n    yield \"【流式进度 2/3】已拉取报错日志：证书过期 (ERR_40012)\"\n    yield \"【流式进度 3/3】排查完成！建议联系支付组张工更新证书。\"\n\nfor step_text in agent_thinking_stream(\"ORD20261019\"):\n    print(\"🖥️ 屏幕实时显示 ->\", step_text)",
+    "exampleExplanation": "每次 `for` 循环都会自动调用一次 `next()` 解冻生成器，直到 3 句进度全部吐完。"
+  },
+  "starterCode": "# 🎯 第 11 关（支线）任务：编写流式生成器函数 agent_thinking_stream\ndef agent_thinking_stream(order_id: str):\n    # TODO 1：使用 3 个 yield 依次吐出流式进度：\n    # 1) f\"【流式进度 1/3】已查到订单 {order_id} 状态为异常\"\n    # 2) \"【流式进度 2/3】已拉取报错日志：证书过期 (ERR_40012)\"\n    # 3) \"【流式进度 3/3】排查完成！建议联系支付组张工更新证书。\"\n    pass\n\nstream_gen = agent_thinking_stream(\"ORD20261019\")\nsteps_out = []\nfor step_text in stream_gen:\n    print(\"🖥️ 屏幕实时显示 ->\", step_text)\n    steps_out.append(step_text)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "删掉 `pass`，在函数体里顺序写 3 行 `yield ...`，分别吐出第 1/3、2/3、3/3 条进度文字。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "def agent_thinking_stream(order_id: str):\n    yield f\"【流式进度 1/3】...{order_id}...\"\n    yield \"【流式进度 2/3】...\"\n    yield \"【流式进度 3/3】...\""
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "def agent_thinking_stream(order_id: str):\n    yield f\"【流式进度 1/3】已查到订单 {order_id} 状态为异常\"\n    yield \"【流式进度 2/3】已拉取报错日志：证书过期 (ERR_40012)\"\n    yield \"【流式进度 3/3】排查完成！建议联系支付组张工更新证书。\"\n\nstream_gen = agent_thinking_stream(\"ORD20261019\")\nsteps_out = []\nfor step_text in stream_gen:\n    print(\"🖥️ 屏幕实时显示 ->\", step_text)\n    steps_out.append(step_text)"
+    }
+  ],
+  "solutionCode": "def agent_thinking_stream(order_id: str):\n    yield f\"【流式进度 1/3】已查到订单 {order_id} 状态为异常\"\n    yield \"【流式进度 2/3】已拉取报错日志：证书过期 (ERR_40012)\"\n    yield \"【流式进度 3/3】排查完成！建议联系支付组张工更新证书。\"\n\nstream_gen = agent_thinking_stream(\"ORD20261019\")\nsteps_out = []\nfor step_text in stream_gen:\n    print(\"🖥️ 屏幕实时显示 ->\", step_text)\n    steps_out.append(step_text)",
+  "testCases": [
+    {
+      "id": "tc-is-generator",
+      "title": "agent_thinking_stream 是一个真正的 yield 生成器函数",
+      "assertCode": "import inspect\n_fn = _user_ns.get('agent_thinking_stream')\nassert inspect.isgeneratorfunction(_fn), 'agent_thinking_stream 必须使用 yield 定义为生成器函数'",
+      "failHint": "记得用 yield 而不是 return 或直接返回列表！"
+    },
+    {
+      "id": "tc-three-steps",
+      "title": "流式吐出全部 3 条进度（含动态订单号）",
+      "assertCode": "_items = list(_user_ns['agent_thinking_stream']('ORD999'))\nassert len(_items) == 3, f'期望吐出 3 条进度，实际吐出 {len(_items)} 条'\nassert 'ORD999' in _items[0], '第 1 条进度应动态包含传入的 order_id'\nassert 'ERR_40012' in _items[1] and '张工' in _items[2], '检查第 2、3 条进度文字是否完整'",
+      "failHint": "核对 3 条 yield 文本是否与 TODO 注释一致，第 1 条需使用 f-string 插入 order_id。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "流式发牌器",
+    "equipmentDesc": "阿智已掌握 yield 流式输出原理，随时准备化身打字机！"
+  },
+  "exampleLineNotes": [
+    {
+      "line": 1,
+      "plain": "只要函数里用了 yield，它就变成了“流式生成器”——打字机原理！"
+    },
+    {
+      "line": 2,
+      "plain": "吐出第 1 步进度后暂停，等外层要下一句才继续往下跑。"
+    },
+    {
+      "line": 3,
+      "plain": "吐出第 2 步日志排查进度。"
+    },
+    {
+      "line": 4,
+      "plain": "吐出第 3 步最终建议。"
+    },
+    {
+      "line": 6,
+      "plain": "for 循环每次问生成器要一句话，拿一句显示一句。"
+    },
+    {
+      "line": 7,
+      "plain": "实时打印流式输出——这就是 AI 对话一个字一个字蹦出来的基础。"
+    }
+  ],
+  "solutionLineNotes": [
+    {
+      "line": 1,
+      "plain": "定义生成器函数 agent_thinking_stream。"
+    },
+    {
+      "line": 2,
+      "plain": "yield 吐出第 1 条订单查询状态。"
+    },
+    {
+      "line": 3,
+      "plain": "yield 吐出第 2 条错误日志结论。"
+    },
+    {
+      "line": 4,
+      "plain": "yield 吐出第 3 条处置建议。"
+    },
+    {
+      "line": 6,
+      "plain": "调用生成器函数拿到流对象 stream_gen（此时还没开始跑）。"
+    },
+    {
+      "line": 7,
+      "plain": "准备空列表存下所有流式吐出的步骤。"
+    },
+    {
+      "line": 8,
+      "plain": "遍历生成器，一步一步驱动它吐出内容。"
+    },
+    {
+      "line": 9,
+      "plain": "实时打印每一步进度。"
+    },
+    {
+      "line": 10,
+      "plain": "同时归档到 steps_out 方便后续检查。"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "ch2-11",
+  "chapterId": "continent-2",
+  "order": 27,
+  "track": "side",
+  "title": "【20】dataclass：三行定义结构化报告",
+  "subtitle": "用 @dataclass、default_factory 与 asdict 告别手写 __init__ 样板代码",
+  "knowledgeTags": [
+    "@dataclass 自动生成方法",
+    "field(default_factory=list)",
+    "asdict 一键转 JSON 字典"
+  ],
+  "storyIntro": [
+    {
+      "speaker": "林小满",
+      "role": "产品经理 PM",
+      "text": "每次定义数据类都要手写五六行 self.x = x，两个内容一样的报告用 == 比居然还是 False！"
+    },
+    {
+      "speaker": "老K",
+      "role": "首席架构师",
+      "text": "戴上 `@dataclass` 帽子！初始化、漂亮打印、按字段值比对相等全自动送你！"
+    }
+  ],
+  "plainGuide": {
+    "summary": "`@dataclass` 会自动生成 `__init__`、`__repr__` 和 `__eq__`。遇到列表/字典默认值必须写 `field(default_factory=list)` 防止不同实例共享同一个列表；`asdict(obj)` 可一键转为普通字典。",
+    "analogy": "就像把 PRD 字段表直接贴进代码里，Python 秘书自动帮你把构造函数、打印模板和相等比对全写好了！",
+    "exampleCode": "from dataclasses import dataclass, field, asdict\n\n@dataclass\nclass BugReport:\n    endpoint: str\n    status_code: int = 500\n    suspect_files: list[str] = field(default_factory=list)",
+    "exampleExplanation": "千万别写 `suspect_files: list[str] = []`，那样 Python 会直接报错保护你！"
+  },
+  "starterCode": "# 🎯 第 2 大陆第 11 关（支线）：用 @dataclass 定义排障报告并转字典\nfrom dataclasses import dataclass, field, asdict\n\n# TODO 1：使用 @dataclass 装饰 BugAnalysisReport\n# 字段：endpoint: str、status_code: int = 500、suspect_files: list[str] = field(default_factory=list)\n@dataclass\nclass BugAnalysisReport:\n    endpoint: str\n    status_code: int = 500\n    suspect_files: list[str] = field(default_factory=list)\n\nr1 = BugAnalysisReport(endpoint=\"/api/pay\", suspect_files=[\"CouponService.py\"])\nr2 = BugAnalysisReport(endpoint=\"/api/pay\", suspect_files=[\"CouponService.py\"])\n\n# TODO 2：计算 r1 == r2 以及用 asdict(r1) 转成字典\nis_equal = False\nreport_dict = {}\n\nprint(\"相等吗：\", is_equal, \"| 字典：\", report_dict)\n",
+  "hints": [
+    {
+      "level": 1,
+      "label": "L1 思路点拨",
+      "content": "直接写 `is_equal = (r1 == r2)` 和 `report_dict = asdict(r1)`。"
+    },
+    {
+      "level": 2,
+      "label": "L2 伪代码结构",
+      "content": "is_equal = r1 == r2\nreport_dict = asdict(r1)"
+    },
+    {
+      "level": 3,
+      "label": "L3 填空模板",
+      "content": "from dataclasses import dataclass, field, asdict\n\n@dataclass\nclass BugAnalysisReport:\n    endpoint: str\n    status_code: int = 500\n    suspect_files: list[str] = field(default_factory=list)\n\nr1 = BugAnalysisReport(endpoint=\"/api/pay\", suspect_files=[\"CouponService.py\"])\nr2 = BugAnalysisReport(endpoint=\"/api/pay\", suspect_files=[\"CouponService.py\"])\nis_equal = r1 == r2\nreport_dict = asdict(r1)\n\nprint(\"相等吗：\", is_equal, \"| 字典：\", report_dict)"
+    }
+  ],
+  "solutionCode": "from dataclasses import dataclass, field, asdict\n\n@dataclass\nclass BugAnalysisReport:\n    endpoint: str\n    status_code: int = 500\n    suspect_files: list[str] = field(default_factory=list)\n\nr1 = BugAnalysisReport(endpoint=\"/api/pay\", suspect_files=[\"CouponService.py\"])\nr2 = BugAnalysisReport(endpoint=\"/api/pay\", suspect_files=[\"CouponService.py\"])\nis_equal = r1 == r2\nreport_dict = asdict(r1)\n\nprint(\"相等吗：\", is_equal, \"| 字典：\", report_dict)",
+  "testCases": [
+    {
+      "id": "tc-dataclass-eq",
+      "title": "两个同内容报告 r1 == r2 自动判定为 True",
+      "assertCode": "assert _user_ns['is_equal'] is True, 'is_equal 应为 True'\ncls = _user_ns['BugAnalysisReport']\na = cls('/a')\nb = cls('/b')\na.suspect_files.append('x.py')\nassert b.suspect_files == [], '不同实例的 suspect_files 不应共享'",
+      "failHint": "使用 field(default_factory=list) 并比较 r1 == r2。"
+    },
+    {
+      "id": "tc-dataclass-dict",
+      "title": "asdict(r1) 正确输出包含三个键的普通字典",
+      "assertCode": "d = _user_ns['report_dict']\nassert d == {'endpoint': '/api/pay', 'status_code': 500, 'suspect_files': ['CouponService.py']}",
+      "failHint": "使用 report_dict = asdict(r1)。"
+    }
+  ],
+  "reward": {
+    "xp": 90,
+    "equipmentName": "结构化表格印章",
+    "equipmentDesc": "像填 PRD 表单一样定义 Agent 输出数据结构！"
+  }
+}
